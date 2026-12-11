@@ -131,7 +131,7 @@ export default function Hero({ onVideoUpload, onPhotoUpload }: HeroProps) {
           screen: (chunks) => (
             <span className="relative inline-flex items-center">
               <span className="sr-only">{chunks}</span>
-              <img src="/svg/mockups.svg" alt="" aria-hidden="true" className="inline-block h-[1.6em] w-auto align-middle translate-y-[0.1em] sm:translate-y-[0.3em]" />
+              <img src="/svg/mockups.svg?v=2" alt="" aria-hidden="true" className="inline-block h-[1.6em] w-auto align-middle translate-y-[0.1em] sm:translate-y-[0.3em]" />
               <img src="/svg/cursor-animate.svg" className="hidden sm:flex absolute -top-18 sm:-top-25 -right-28 sm:-right-30 h-[4em] w-auto" alt="" aria-hidden="true" />
             </span>
           ),
@@ -155,10 +155,10 @@ export default function Hero({ onVideoUpload, onPhotoUpload }: HeroProps) {
             onDrop={handleVideoDrop}
             onClick={() => !isUploadingVideo && videoInputRef.current?.click()}
             className={`relative flex items-center justify-center px-5 squircle-element border-2 border-dashed cursor-pointer transition-all duration-200 text-sm font-medium w-full h-13 ${isDraggingVideo
-                ? "border-blue-400/70 bg-blue-500/10 text-blue-300 scale-[1.02]"
-                : isUploadingVideo
-                  ? "border-white/20 bg-white/5 text-white/70 cursor-not-allowed"
-                  : "border-white/20 bg-white/5 text-white/90 hover:border-white/40 hover:bg-white/10 hover:text-white/80"
+              ? "border-blue-400/70 bg-blue-500/10 text-blue-300 scale-[1.02]"
+              : isUploadingVideo
+                ? "border-white/20 bg-white/5 text-white/70 cursor-not-allowed"
+                : "border-white/20 bg-white/5 text-white/90 hover:border-white/40 hover:bg-white/10 hover:text-white/80"
               }`}
           >
             <div className="flex items-center justify-center gap-3 pointer-events-none w-full">
@@ -207,10 +207,10 @@ export default function Hero({ onVideoUpload, onPhotoUpload }: HeroProps) {
             onDrop={handlePhotoDrop}
             onClick={() => !isUploadingPhoto && photoInputRef.current?.click()}
             className={`relative flex items-center justify-center px-5 squircle-element border-2 border-dashed cursor-pointer transition-all duration-200 text-sm font-medium w-full h-13 ${isDraggingPhoto
-                ? "border-red-400/70 bg-red-500/10 text-red-300 scale-[1.02]"
-                : isUploadingPhoto
-                  ? "border-white/20 bg-white/5 text-white/70 cursor-not-allowed"
-                  : "border-white/20 bg-white/5 text-white/90 hover:border-white/40 hover:bg-white/10 hover:text-white/80"
+              ? "border-red-400/70 bg-red-500/10 text-red-300 scale-[1.02]"
+              : isUploadingPhoto
+                ? "border-white/20 bg-white/5 text-white/70 cursor-not-allowed"
+                : "border-white/20 bg-white/5 text-white/90 hover:border-white/40 hover:bg-white/10 hover:text-white/80"
               }`}
           >
             <div className="flex items-center justify-center gap-3 pointer-events-none w-full">
