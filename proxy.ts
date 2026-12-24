@@ -12,6 +12,7 @@ const intlMiddleware = createIntlMiddleware({
   defaultLocale,
   localePrefix: "always",
   localeDetection: true,
+  alternateLinks: false,
 });
 
 export default async function proxy(request: NextRequest) {

@@ -10,7 +10,6 @@ import { SuppressScriptWarning } from "@/app/components/common/SuppressScriptWar
 import {
   buildPageMetadata,
   getOgLocales,
-  getRouteAlternates,
   SEO_BASE_URL,
   SEO_ICONS,
   SEO_OG_IMAGE,
@@ -64,7 +63,6 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const { locale: ogLocale, alternateLocale } = getOgLocales(locale);
-  const alternates = getRouteAlternates(locale);
 
   const defaults = buildPageMetadata({
     locale,
@@ -119,7 +117,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       statusBarStyle: "black-translucent",
       capable: true,
     },
-    alternates,
+    alternates: undefined,
     openGraph: {
       ...defaults.openGraph,
       locale: ogLocale,

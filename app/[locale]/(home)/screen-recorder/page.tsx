@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
-import { StructuredData } from "@/app/components/seo/StructuredData";
-import { SEO_BASE_URL } from "@/lib/seo";
+import { StructuredData, generateBreadcrumbSchema } from "@/app/components/seo/StructuredData";
+import { buildPageMetadata } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 
@@ -11,32 +11,15 @@ type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "screenRecorder" });
-  const canonical = `${SEO_BASE_URL}/${locale}/screen-recorder`;
-  const title = `${t("heroTitle1")} ${t("heroTitle2")} | Openvid`;
-  const description = t("heroSubtitle");
-  return {
-    title,
-    description,
+  const t = await getTranslations({ locale, namespace: "seo.screenRecorder" });
+
+  return buildPageMetadata({
+    locale,
+    path: "/screen-recorder",
+    title: t("title"),
+    description: t("description"),
     keywords: ["screen recorder", "grabar pantalla", "record screen", "screen recorder online"],
-    alternates: {
-      canonical,
-      languages: {
-        es: `${SEO_BASE_URL}/es/screen-recorder`,
-        en: `${SEO_BASE_URL}/en/screen-recorder`,
-        ru: `${SEO_BASE_URL}/ru/screen-recorder`,
-        ko: `${SEO_BASE_URL}/ko/screen-recorder`,
-        "x-default": `${SEO_BASE_URL}/en/screen-recorder`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonical,
-      type: "website",
-      images: [{ url: `${SEO_BASE_URL}/images/metadata/preview-openvid.jpg`, width: 1200, height: 630 }],
-    },
-  };
+  });
 }
 
 const FEATURE_META = [
@@ -51,20 +34,14 @@ export default async function ScreenRecorderPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "screenRecorder" });
+  const tMenu = await getTranslations({ locale, namespace: "userMenu" });
   const features = t.raw("features") as { title: string; desc: string }[];
   const steps = t.raw("steps") as { n: string; t: string; d: string; tag: string }[];
 
   return (
     <>
       <StructuredData
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: locale === "es" ? "Inicio" : locale === "ru" ? "Главная" : locale === "ko" ? "홈" : "Home", item: `${SEO_BASE_URL}/${locale}` },
-            { "@type": "ListItem", position: 2, name: t("heroTitle1"), item: `${SEO_BASE_URL}/${locale}/screen-recorder` },
-          ],
-        }}
+        data={generateBreadcrumbSchema(locale, tMenu("home"), t("heroTitle1"), "/screen-recorder")}
       />
       <StructuredData
         data={{

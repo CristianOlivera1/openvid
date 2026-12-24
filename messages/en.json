@@ -1679,6 +1679,13 @@
     ]
   },
   "videoEditor": {
+    "comparisonFeature": "Feature",
+    "comparisonRows": [
+      ["No watermark", "✓", "—", "✓"],
+      ["AI cinematic zooms", "✓ Auto", "Manual", "Manual"],
+      ["3D Mockups", "✓ 1 click", "No", "Plugin"],
+      ["100% browser, private", "✓ Local", "Cloud", "Install"]
+    ],
     "heroEyebrow": "Online video editor",
     "heroTitle1": "Video editor",
     "heroTitle2": "without watermark",
@@ -1800,5 +1807,22 @@
     "supportCoffee": "Support us with a coffee",
     "starGithub": "Give us a star on GitHub",
     "close": "Close"
+  },
+  "seo": {
+    "videoEditor": {
+      "title": "Free Online Video Editor, No Watermark",
+      "description": "Edit demos, tutorials and social videos in your browser with cinematic zooms, 3D mockups and a multi-track timeline. Free, no install, HD export."
+    },
+    "screenRecorder": {
+      "title": "Free Online Screen Recorder, No Install",
+      "description": "Record your screen, camera and audio from the browser. When you stop, the recording opens in the editor to add zooms, 3D mockups and export in HD."
+    },
+    "guide": {
+      "title": "How to Record Your Screen in 4 Steps",
+      "description": "Learn to record your screen from the browser in four steps: choose what to capture, record, edit and export. No installation required."
+    },
+    "terms": {
+      "description": "Read the terms that apply when you use Openvid, the free online video editor and screen recorder that runs in your browser."
+    }
   }
 }

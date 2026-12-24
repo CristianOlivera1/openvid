@@ -1,7 +1,10 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { resend } from "@/utils/resend/client";
 import DailyTipEmail from "@/components/emails/DailyTipEmail";
+import { buildUnsubscribeUrl } from "@/lib/email-unsubscribe";
+import { SEO_BASE_URL } from "@/lib/seo";
 
 const BATCH_SIZE = Number(process.env.EMAIL_BATCH_SIZE ?? 90);
 const FROM_EMAIL =
@@ -14,9 +17,17 @@ type EligibleUser = {
   first_name: string | null;
 };
 
+const sha256 = (value: string) => createHash("sha256").update(value).digest();
+
 export async function POST(request: Request) {
-  const authHeader = request.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret) {
+    console.error("CRON_SECRET is not configured; refusing to send emails");
+    return NextResponse.json({ error: "Server misconfigured" }, { status: 500 });
+  }
+
+  const authHeader = request.headers.get("authorization") ?? "";
+  if (!timingSafeEqual(sha256(authHeader), sha256(`Bearer ${cronSecret}`))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -41,13 +52,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "No eligible users found today", sent: 0 });
   }
 
-  const emails = users.map((user: EligibleUser) => ({
-    from: FROM_EMAIL,
-    to: [user.email],
-    reply_to: REPLY_TO_EMAIL,
-    subject: user.first_name ? `${user.first_name}, transform your recordings into 3D mockups today` : "Transform your recordings into 3D mockups today",
-    react: DailyTipEmail({ firstName: user.first_name }),
-  }));
+  const emails = users.map((user: EligibleUser) => {
+    const unsubscribeUrl = buildUnsubscribeUrl(SEO_BASE_URL, user.id);
+    return {
+      from: FROM_EMAIL,
+      to: [user.email],
+      reply_to: REPLY_TO_EMAIL,
+      subject: user.first_name ? `${user.first_name}, transform your recordings into 3D mockups today` : "Transform your recordings into 3D mockups today",
+      headers: {
+        "List-Unsubscribe": `<${unsubscribeUrl}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      },
+      react: DailyTipEmail({ firstName: user.first_name, unsubscribeUrl }),
+    };
+  });
 
   const { data: batchData, error: sendError } = await resend.batch.send(emails);
 

@@ -19,9 +19,10 @@ import {
 
 interface DailyTipEmailProps {
     firstName: string | null;
+    unsubscribeUrl: string;
 }
 
-export default function DailyTipEmail({ firstName }: DailyTipEmailProps) {
+export default function DailyTipEmail({ firstName, unsubscribeUrl }: DailyTipEmailProps) {
     const greeting = firstName ? `Hi ${firstName},` : "Hi there!";
 
     return (
@@ -106,6 +107,13 @@ export default function DailyTipEmail({ firstName }: DailyTipEmailProps) {
                                 </Column>
                             </Row>
                         </Section>
+
+                        <Text className="text-[#6b7280] text-[12px] leading-relaxed mt-6 mb-0 text-center">
+                            You are receiving this because you have an Openvid account.{" "}
+                            <Link href={unsubscribeUrl} className="text-[#6b7280] underline">
+                                Unsubscribe
+                            </Link>
+                        </Text>
                     </Container>
                 </Body>
             </Tailwind>

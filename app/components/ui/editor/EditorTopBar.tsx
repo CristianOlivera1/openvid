@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/app/contexts/useAuth";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/navigation";
 import { TooltipAction } from "@/components/ui/tooltip-action";
 import { UserMenuDropdown } from "@/app/components/common/UserMenuDropdown";
 

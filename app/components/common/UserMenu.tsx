@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/navigation";
 import { Icon } from "@iconify/react";
 import { useAuth } from "@/app/contexts/useAuth";
 import { Button } from "@/components/ui/button";

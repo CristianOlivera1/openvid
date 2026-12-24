@@ -2,12 +2,13 @@
 import React from 'react';
 import { Icon } from "@iconify/react";
 import { useTranslations } from 'next-intl';
+import { Link } from "@/navigation";
 
 export default function DonationCard() {
   const t = useTranslations('donation');
 
   return (
-    <a 
+    <Link 
       href="/donate" 
       target="_blank" 
       rel="noopener noreferrer"
@@ -40,6 +41,6 @@ export default function DonationCard() {
           aria-hidden="true"
         />
       </div>
-    </a>
+    </Link>
   );
 }

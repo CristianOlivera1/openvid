@@ -43,9 +43,6 @@ next-env.d.ts
 
 supabase-setup.sql
 
-BACKEND_SPEC.md
-BACKEND_TESTING.md
-/openvid-back
 /openvid-autozoom
 plan-integracion-openvid-autozoom.md
 /scripts

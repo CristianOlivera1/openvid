@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import Link from "next/link";
+import { Link } from "@/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { DonationMethod } from "./page";

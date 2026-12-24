@@ -3,6 +3,8 @@ import { defaultLocale, locales } from "@/i18n";
 
 export const SEO_BASE_URL = "https://openvid.dev";
 
+export const LEGAL_UPDATED_AT = "2026-04-17";
+
 export const SEO_OG_IMAGE = {
   url: `${SEO_BASE_URL}/images/metadata/preview-openvid.jpg`,
   width: 1200,

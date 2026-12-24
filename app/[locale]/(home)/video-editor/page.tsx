@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
-import { StructuredData } from "@/app/components/seo/StructuredData";
-import { SEO_BASE_URL } from "@/lib/seo";
+import { StructuredData, generateBreadcrumbSchema } from "@/app/components/seo/StructuredData";
+import { buildPageMetadata } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import FAQ from "@/app/components/ui/home/FAQ";
@@ -11,32 +11,15 @@ type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "videoEditor" });
-  const canonical = `${SEO_BASE_URL}/${locale}/video-editor`;
-  const title = `${t("heroTitle1")} ${t("heroTitle2")} | Openvid`;
-  const description = t("heroSubtitle");
-  return {
-    title,
-    description,
+  const t = await getTranslations({ locale, namespace: "seo.videoEditor" });
+
+  return buildPageMetadata({
+    locale,
+    path: "/video-editor",
+    title: t("title"),
+    description: t("description"),
     keywords: ["video editor", "editor de video", "online video editor", "free video editor"],
-    alternates: {
-      canonical,
-      languages: {
-        es: `${SEO_BASE_URL}/es/video-editor`,
-        en: `${SEO_BASE_URL}/en/video-editor`,
-        ru: `${SEO_BASE_URL}/ru/video-editor`,
-        ko: `${SEO_BASE_URL}/ko/video-editor`,
-        "x-default": `${SEO_BASE_URL}/en/video-editor`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      url: canonical,
-      type: "website",
-      images: [{ url: `${SEO_BASE_URL}/images/metadata/preview-openvid.jpg`, width: 1200, height: 630 }],
-    },
-  };
+  });
 }
 
 const FEATURE_META = [
@@ -49,21 +32,16 @@ export default async function VideoEditorPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "videoEditor" });
+  const tMenu = await getTranslations({ locale, namespace: "userMenu" });
   const faqItems = t.raw("faqItems") as { q: string; a: string }[];
+  const comparisonRows = t.raw("comparisonRows") as string[][];
   const features = t.raw("features") as { title: string; desc: string }[];
   const steps = t.raw("steps") as { t: string; d: string; tag: string }[];
 
   return (
     <>
       <StructuredData
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: locale === "es" ? "Inicio" : locale === "ru" ? "Главная" : locale === "ko" ? "홈" : "Home", item: `${SEO_BASE_URL}/${locale}` },
-            { "@type": "ListItem", position: 2, name: t("heroTitle1"), item: `${SEO_BASE_URL}/${locale}/video-editor` },
-          ],
-        }}
+        data={generateBreadcrumbSchema(locale, tMenu("home"), t("heroTitle1"), "/video-editor")}
       />
       <StructuredData
         data={{
@@ -107,37 +85,21 @@ export default async function VideoEditorPage({ params }: Props) {
             <table className="w-full text-sm">
               <thead className="bg-white/[0.04] text-white/50 text-xs uppercase tracking-widest">
                 <tr>
-                  <th className="text-left p-4 font-medium">Feature</th>
+                  <th className="text-left p-4 font-medium">{t("comparisonFeature")}</th>
                   <th className="text-center p-4 font-medium">Openvid</th>
                   <th className="text-center p-4 font-medium">CapCut</th>
                   <th className="text-center p-4 font-medium">Premiere</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5 text-neutral-300">
-                <tr>
-                  <td className="p-4">No watermark</td>
-                  <td className="p-4 text-center text-emerald-400">✓</td>
-                  <td className="p-4 text-center text-white/30">—</td>
-                  <td className="p-4 text-center text-emerald-400">✓</td>
-                </tr>
-                <tr>
-                  <td className="p-4">AI cinematic zooms</td>
-                  <td className="p-4 text-center text-emerald-400">✓ Auto</td>
-                  <td className="p-4 text-center text-white/30">Manual</td>
-                  <td className="p-4 text-center text-white/30">Manual</td>
-                </tr>
-                <tr>
-                  <td className="p-4">3D Mockups</td>
-                  <td className="p-4 text-center text-emerald-400">✓ 1 click</td>
-                  <td className="p-4 text-center text-white/30">No</td>
-                  <td className="p-4 text-center text-white/30">Plugin</td>
-                </tr>
-                <tr>
-                  <td className="p-4">100% browser, private</td>
-                  <td className="p-4 text-center text-emerald-400">✓ Local</td>
-                  <td className="p-4 text-center text-white/30">Cloud</td>
-                  <td className="p-4 text-center text-white/30">Install</td>
-                </tr>
+                {comparisonRows.map(([feature, ...values]) => (
+                  <tr key={feature}>
+                    <td className="p-4">{feature}</td>
+                    {values.map((value, i) => (
+                      <td key={i} className={`p-4 text-center ${value.startsWith("✓") ? "text-emerald-400" : "text-white/30"}`}>{value}</td>
+                    ))}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
