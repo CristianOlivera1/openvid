@@ -10,7 +10,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations("donation.page");
+  const t = await getTranslations({ locale, namespace: "donation.page" });
 
   return buildPageMetadata({
     locale,

@@ -1,18 +1,17 @@
 import { locales, defaultLocale } from '@/i18n';
+import { LEGAL_UPDATED_AT } from '@/lib/seo';
 
 const BASE_URL = 'https://openvid.dev';
 
-const routes: Array<{ path: string; priority: number; changeFrequency: string; locales?: string[] }> = [
-  { path: '', priority: 1.0, changeFrequency: 'weekly' },
-  { path: '/video-editor', priority: 0.9, changeFrequency: 'weekly' },
-  { path: '/screen-recorder', priority: 0.9, changeFrequency: 'weekly' },
-  { path: '/guide', priority: 0.8, changeFrequency: 'weekly' },
-  { path: '/donate', priority: 0.7, changeFrequency: 'monthly' },
-  { path: '/privacy', priority: 0.5, changeFrequency: 'yearly' },
-  { path: '/terms', priority: 0.5, changeFrequency: 'yearly' },
+const routes: Array<{ path: string; lastModified: string; priority: number; changeFrequency: string; locales?: string[] }> = [
+  { path: '', lastModified: '2026-12-23', priority: 1.0, changeFrequency: 'weekly' },
+  { path: '/video-editor', lastModified: '2026-12-23', priority: 0.9, changeFrequency: 'weekly' },
+  { path: '/screen-recorder', lastModified: '2026-12-23', priority: 0.9, changeFrequency: 'weekly' },
+  { path: '/guide', lastModified: '2026-12-23', priority: 0.8, changeFrequency: 'weekly' },
+  { path: '/donate', lastModified: '2026-08-03', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/privacy', lastModified: LEGAL_UPDATED_AT, priority: 0.5, changeFrequency: 'yearly' },
+  { path: '/terms', lastModified: LEGAL_UPDATED_AT, priority: 0.5, changeFrequency: 'yearly' },
 ];
-
-const LAST_MOD = '2026-08-03T00:00:00+00:00';
 
 function escapeXml(value: string): string {
   return value
@@ -24,7 +23,7 @@ function escapeXml(value: string): string {
 }
 
 export function GET() {
-  const urls = routes.flatMap(({ path, priority, changeFrequency, locales: routeLocales }) => {
+  const urls = routes.flatMap(({ path, lastModified, priority, changeFrequency, locales: routeLocales }) => {
     const targetLocales = routeLocales ?? locales;
     return targetLocales.map((locale) => {
       const selfHref = `${BASE_URL}/${locale}${path}`;
@@ -41,7 +40,7 @@ export function GET() {
 
       return `  <url>
     <loc>${escapeXml(selfHref)}</loc>
-    <lastmod>${LAST_MOD}</lastmod>
+    <lastmod>${lastModified}</lastmod>
     <changefreq>${changeFrequency}</changefreq>
     <priority>${priority}</priority>
 ${alternates}

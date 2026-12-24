@@ -1657,6 +1657,13 @@
     ]
   },
   "videoEditor": {
+    "comparisonFeature": "Función",
+    "comparisonRows": [
+      ["Sin marca de agua", "✓", "—", "✓"],
+      ["Zooms cinemáticos con IA", "✓ Automático", "Manual", "Manual"],
+      ["Mockups 3D", "✓ 1 clic", "No", "Plugin"],
+      ["100% en el navegador, privado", "✓ Local", "Nube", "Instalación"]
+    ],
     "heroEyebrow": "Editor de video online",
     "heroTitle1": "Editor de video",
     "heroTitle2": "sin marca de agua",
@@ -1778,5 +1785,22 @@
     "supportCoffee": "Apóyanos con un café",
     "starGithub": "Danos una estrella en GitHub",
     "close": "Cerrar"
+  },
+  "seo": {
+    "videoEditor": {
+      "title": "Editor de video online gratis sin marca de agua",
+      "description": "Edita demos, tutoriales y videos para redes en tu navegador con zooms cinemáticos, mockups 3D y timeline multipista. Gratis, sin instalar y en HD."
+    },
+    "screenRecorder": {
+      "title": "Grabador de pantalla online gratis",
+      "description": "Graba pantalla, cámara y audio desde el navegador. Al detener, la grabación se abre en el editor para añadir zooms y mockups 3D y exportar en HD."
+    },
+    "guide": {
+      "title": "Cómo grabar la pantalla en 4 pasos",
+      "description": "Aprende a grabar tu pantalla desde el navegador en cuatro pasos: elige qué capturar, graba, edita y exporta. Sin instalar nada."
+    },
+    "terms": {
+      "description": "Consulta los términos que se aplican al usar Openvid, el editor de video y grabador de pantalla online gratuito que funciona en tu navegador."
+    }
   }
 }

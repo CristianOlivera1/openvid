@@ -5,7 +5,7 @@ import { saveUploadedVideo, clearVideoTrack } from "@/lib/video-upload-cache";
 import { saveUploadedImage } from "@/lib/image-upload-cache";
 import { clearVideoProjectAndAudios } from "@/lib/video-project-cache";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "@/navigation";
 import GitHubBadge from "@/components/ui/GitHubStars";
 import { useRouter } from "@/navigation";
 

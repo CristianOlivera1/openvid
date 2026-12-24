@@ -114,22 +114,38 @@ export function StructuredData({ data }: StructuredDataProps) {
   );
 }
 
+export function generateBreadcrumbSchema(
+  locale: string,
+  homeName: string,
+  pageName: string,
+  path: string,
+): BreadcrumbSchema {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: homeName, item: `${SEO_BASE_URL}/${locale}` },
+      { "@type": "ListItem", position: 2, name: pageName, item: `${SEO_BASE_URL}/${locale}${path}` },
+    ],
+  };
+}
+
 export function generateVideoObjectSchema(locale: string): VideoObjectSchema {
   const content: Record<string, { name: string; description: string }> = {
     es: {
-      name: "Openvid  — Editor de video online con zooms cinemáticos",
+      name: "Openvid — Editor de video online con zooms cinemáticos",
       description: "Demo del editor de video online gratuito: screen recorder, zooms cinemáticos, mockups 3D y exportación HD sin marca de agua.",
     },
     en: {
-      name: "Openvid  — Online video editor with cinematic zooms",
+      name: "Openvid — Online video editor with cinematic zooms",
       description: "Demo of the free online video editor: screen recorder, cinematic zooms, 3D mockups and HD export without watermark.",
     },
     ru: {
-      name: "Openvid  — Онлайн-редактор с кинематографическими зумами",
+      name: "Openvid — Онлайн-редактор с кинематографическими зумами",
       description: "Демо бесплатного онлайн-редактора: запись экрана, кинематографические зумы, 3D-мокапы и HD-экспорт без водяных знаков.",
     },
     ko: {
-      name: "Openvid  — 시네마틱 줌 온라인 비디오 에디터",
+      name: "Openvid — 시네마틱 줌 온라인 비디오 에디터",
       description: "무료 온라인 비디오 에디터 데모: 화면 녹화, 시네마틱 줌, 3D 목업, 워터마크 없는 HD 내보내기.",
     },
   };
@@ -141,9 +157,8 @@ export function generateVideoObjectSchema(locale: string): VideoObjectSchema {
     description: c.description,
     thumbnailUrl: `${SEO_BASE_URL}/images/pages/preview-editor-poster.webp`,
     contentUrl: `${SEO_BASE_URL}/videos/hero/demo-preview-editor.mp4`,
-    embedUrl: `${SEO_BASE_URL}/${locale}`,
-    uploadDate: "2026-01-01T00:00:00+00:00",
-    duration: "PT30S",
+    uploadDate: "2026-08-15T00:00:00+00:00",
+    duration: "PT16S",
     inLanguage: locale,
   };
 }
@@ -194,7 +209,7 @@ export function generateWebAppSchema(locale: 'es' | 'en' | 'ru' | 'ko'): WebAppl
 
   const content = {
     es: {
-      name: 'openvid - Editor de Video Online',
+      name: 'Openvid - Editor de Video Online',
       description: 'Editor de video online gratuito con IA. Graba pantalla, añade zooms cinemáticos, mockups profesionales y exporta en HD sin marca de agua.',
       features: [
         'Grabación de pantalla HD',
@@ -206,7 +221,7 @@ export function generateWebAppSchema(locale: 'es' | 'en' | 'ru' | 'ko'): WebAppl
       ],
     },
     en: {
-      name: 'openvid - Online Video Editor',
+      name: 'Openvid - Online Video Editor',
       description: 'Free AI-powered online video editor. Screen recorder, cinematic zooms, professional mockups, and HD export without watermark.',
       features: [
         'HD screen recording',
@@ -218,7 +233,7 @@ export function generateWebAppSchema(locale: 'es' | 'en' | 'ru' | 'ko'): WebAppl
       ],
     },
     ru: {
-      name: 'openvid - Online Video Editor',
+      name: 'Openvid - Online Video Editor',
       description: 'Бесплатный онлайн-видеоредактор на базе ИИ. Запись экрана, кинематографичное приближение, профессиональные мокапы и экспорт в HD без водяных знаков.',
       features: [
         'Запись экрана в HD',
@@ -230,7 +245,7 @@ export function generateWebAppSchema(locale: 'es' | 'en' | 'ru' | 'ko'): WebAppl
       ],
     },
     ko: {
-      name: 'openvid - 온라인 동영상 에디터',
+      name: 'Openvid - 온라인 동영상 에디터',
       description: '무료 AI 기반 온라인 동영상 에디터. 화면을 녹화하고 시네마틱 줌, 전문 목업을 추가해 워터마크 없이 HD로 내보내세요.',
       features: [
         'HD 화면 녹화',
@@ -273,7 +288,7 @@ export function generateOrganizationSchema(): OrganizationSchema {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'openvid',
+    name: 'Openvid',
     url: SEO_BASE_URL,
     logo: SEO_ICON_ABSOLUTE.logo,
     sameAs: [
@@ -297,11 +312,11 @@ export function generateWebSiteSchema(locale: 'es' | 'en' | 'ru' | 'ko'): WebSit
     '@type': 'WebSite',
     name: 'Openvid',
     alternateName: 'openvid',
-    url: `${SEO_BASE_URL}/${locale}`,
+    url: `${SEO_BASE_URL}/`,
     inLanguage: locale,
     publisher: {
       '@type': 'Organization',
-      name: 'openvid',
+      name: 'Openvid',
       url: SEO_BASE_URL,
       logo: SEO_ICON_ABSOLUTE.logo,
     },

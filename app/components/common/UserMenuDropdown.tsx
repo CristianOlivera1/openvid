@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { useAuth } from "@/app/contexts/useAuth";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/utils/supabase/client";
-import { usePathname, useRouter } from "@/navigation";
+import { Link, usePathname, useRouter } from "@/navigation";
 
 type Theme = "light" | "dark" | "system";
 

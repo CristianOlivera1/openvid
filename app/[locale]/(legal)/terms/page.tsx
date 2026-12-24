@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Icon } from "@iconify/react";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/navigation";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildPageMetadata, LEGAL_UPDATED_AT } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -10,14 +10,14 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations("terms");
-  const description = t.raw("description.content") as string;
+  const t = await getTranslations({ locale, namespace: "terms" });
+  const tSeo = await getTranslations({ locale, namespace: "seo.terms" });
 
   return buildPageMetadata({
     locale,
     path: "/terms",
     title: t("title"),
-    description,
+    description: tSeo("description"),
     imageAlt: "Openvid — Terms of Service",
   });
 }
@@ -28,7 +28,8 @@ export default async function TermsPage({ params }: Props) {
     const t = await getTranslations("terms");
     const currentLocale = await getLocale();
 
-    const lastUpdatedDate = new Date().toLocaleDateString(currentLocale, {
+    const lastUpdatedDate = new Date(LEGAL_UPDATED_AT).toLocaleDateString(currentLocale, {
+        timeZone: "UTC",
         day: "numeric",
         month: "long",
         year: "numeric",

@@ -314,13 +314,13 @@ export default function InteractiveRecordingSteps() {
   return (
     <div className="w-full max-w-7xl mx-auto px-6 lg:px-8 py-24 text-left">
       <div className="max-w-2xl mb-16">
-        <h2 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white mb-6 transform-gpu">
+        <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white mb-6 transform-gpu">
           {t('title')}
           <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-300 to-neutral-500">
             {t('title2')}
           </span>
-        </h2>
+        </h1>
         <p className="text-xl text-neutral-400 font-light leading-relaxed max-w-xl">
           {t('subtitle')}
         </p>
