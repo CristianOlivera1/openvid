@@ -1,29 +1,36 @@
 {
-  "version": 1,
   "skills": {
     "3d-web-experience": {
-      "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
+      "computedHash": "fac2d061fea350594503b6042efb779bebb9b413bc7d613c8faeab7e3ae7fa7e",
       "skillPath": "skills/3d-web-experience/SKILL.md",
-      "computedHash": "87c4b32078381ee1e6df164ddd5c28dd67fc7552431a7415626e63b8cf74b11a"
+      "source": "sickn33/antigravity-awesome-skills",
+      "sourceType": "github"
     },
     "gsap": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/gsap/SKILL.md",
-      "computedHash": "ef2658b3705d3fd5c8e38d197b31521553a0bee3b40bda2ab70bf22bd6b88854"
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "nextjs-developer": {
-      "source": "jeffallan/claude-skills",
-      "sourceType": "github",
+      "computedHash": "109203e529179c22359dcec0ad3c24d041c8bc1c4ff89e617f329ebd83b6cbe7",
       "skillPath": "skills/nextjs-developer/SKILL.md",
-      "computedHash": "99cc9507d254aa8ce627a4c86755fa0424f19fafb857dc02f7f6e02a086312f8"
+      "source": "jeffallan/claude-skills",
+      "sourceType": "github"
     },
     "react-three-fiber": {
-      "source": "vercel-labs/json-render",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/react-three-fiber/SKILL.md",
-      "computedHash": "33cfac131cbe9c89b14c4b49ca01e0b0a4a3f9c23bb6c81ac0514143703283e8"
+      "source": "vercel-labs/json-render",
+      "sourceType": "github"
+    },
+    "seo-audit": {
+      "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
+      "computedHash": "387228e77445bde085ab9ed4041283af5209c412ad7e594f6b49cef4084d68ea",
+      "skillPath": "skills/seo-audit/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
