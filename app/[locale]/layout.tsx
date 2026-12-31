@@ -7,6 +7,7 @@ import { Inter, Roboto } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { SuppressScriptWarning } from "@/app/components/common/SuppressScriptWarning";
+import { CrafterLaunchCard } from "@/app/components/common/CrafterLaunchCard";
 import {
   buildPageMetadata,
   getOgLocales,
@@ -187,6 +188,11 @@ export default async function LocaleLayout({
           id="openvid-theme"
           dangerouslySetInnerHTML={{ __html: THEME_INLINE_SCRIPT }}
         />
+        <script
+          type="module"
+          async
+          src="https://launchcard.crafter.run/v1.js"
+        />
       </head>
       <body
         suppressHydrationWarning
@@ -199,6 +205,7 @@ export default async function LocaleLayout({
           locale={locale}
         >
           <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+          <CrafterLaunchCard />
         </NextIntlClientProvider>
         {isProduction && gaId ? <GoogleAnalytics gaId={gaId} /> : null}
       </body>
