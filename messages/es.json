@@ -21,7 +21,7 @@
     "legal": "Legal",
     "privacy": "Privacidad",
     "terms": "Términos",
-    "rights": "All rights reserved.",
+    "rights": "Todos los derechos reservados.",
     "guide": "Guía",
     "editor": "Ir al editor",
     "donate": "Donar",
@@ -189,9 +189,9 @@
     }
   },
   "hero": {
-    "title": "Crea demos y <screen>pantalla</screen>",
-    "titleHighlight": "en calidad 4K",
-    "description": "Añade zooms suaves, mockups, personaliza fondos, cámara, audio, elementos y exporta demos profesionales.",
+    "title": "Crea demos y <screen>mockups</screen>",
+    "titleHighlight": "para videos de producto",
+    "description": "Editor de video online y grabador de pantalla gratis. Añade zooms suaves, mockups 3D, fondos, cámara y audio a tus grabaciones y exporta hasta en 4K.",
     "uploadButton": "Subir video",
     "uploadButtonDragging": "Suelta tu video aquí",
     "uploadButtonUploading": "Subiendo...",
@@ -431,7 +431,6 @@
     },
     "tools": {
       "mockup": "Mockup",
-      "motion": "Motion",
       "videos": "Video",
       "elements": "Elementos",
       "audio": "Audio",
@@ -742,7 +741,6 @@
   "videosMenu": {
     "title": "Videos",
     "speed": "Velocidad",
-    "speedExport": "Se aplica a la vista previa y a la exportación",
     "speedPresets": "Ajustes rápidos de velocidad",
     "dropzone": "¡Suelta tu video aquí!",
     "emptyState": {
@@ -1204,7 +1202,8 @@
       "group": "Zoom de la línea de tiempo",
       "out": "Alejar (↓)",
       "in": "Acercar (↑)",
-      "label": "Zoom: {level}×"
+      "label": "Zoom: {level} de 10",
+      "fit": "Ajustar a la ventana"
     },
     "split": {
       "clip": "Dividir"
@@ -1213,8 +1212,8 @@
       "group": "Controles de transporte",
       "currentTime": "Tiempo actual: {time}",
       "totalTime": "Duración total: {time}",
-      "backward": "Retroceder 5s (← o J)",
-      "forward": "Avanzar 5s (→ o L)",
+      "backward": "Retroceder 5s (J) · ← un fotograma · Shift+← 1s",
+      "forward": "Avanzar 5s (L) · → un fotograma · Shift+→ 1s",
       "play": "Reproducir (Espacio o K)",
       "pause": "Pausar (Espacio o K)"
     },
@@ -1624,7 +1623,7 @@
     "items": [
       {
         "q": "¿Qué es Openvid ?",
-        "a": "Openvid  es un editor de video online gratuito que funciona directo en el navegador. Está pensado para crear demos profesionales, tutoriales y videos para redes sin instalar nada. Incluye screen recorder, zooms cinemáticos automáticos, mockups 3D y exportación en HD."
+        "a": "Openvid  es un editor de video online gratuito que funciona directo en el navegador. Está pensado para crear demos profesionales, tutoriales y videos para redes sin instalar nada. Incluye screen recorder, zooms cinemáticos, mockups 3D y exportación en HD."
       },
       {
         "q": "¿Es realmente gratis y sin marca de agua?",
@@ -1632,7 +1631,7 @@
       },
       {
         "q": "¿Cómo funciona el screen recorder y el recording editor?",
-        "a": "El screen recorder graba pantalla, cámara y audio en un clic. Al terminar, el recording editor abre automáticamente tu grabación en el timeline: puedes recortar, añadir zooms con IA, desenfoques y mockups, y exportar. Es ideal para demos de producto y tutoriales."
+        "a": "El screen recorder graba pantalla, cámara y audio en un clic. Al terminar, el recording editor abre automáticamente tu grabación en el timeline: puedes recortar, añadir zooms, desenfoques y mockups, y exportar. Es ideal para demos de producto y tutoriales."
       },
       {
         "q": "¿Necesito descargar o instalar algo?",
@@ -1640,7 +1639,7 @@
       },
       {
         "q": "¿Qué son los zooms cinemáticos y los mockups 3D?",
-        "a": "Los zooms cinemáticos siguen automáticamente el cursor y enfocan lo importante de tu grabación con un movimiento suave y profesional. Los mockups 3D envuelven tu video en dispositivos realistas (MacBook, iPhone) para presentaciones y portfolios sin necesidad de After Effects."
+        "a": "Los zooms cinemáticos acercan lo importante de tu grabación con un movimiento suave. Los colocas en la línea de tiempo y eliges el punto de enfoque, el nivel de zoom y la velocidad. Los mockups 3D envuelven tu video en dispositivos realistas (MacBook, iPhone) para presentaciones y portfolios sin necesidad de After Effects."
       },
       {
         "q": "¿En qué formatos y calidad puedo exportar?",
@@ -1652,7 +1651,7 @@
       },
       {
         "q": "¿En qué se diferencia de otros editores de video?",
-        "a": "A diferencia de editores genéricos, Openvid  está optimizado para screen recording y demos: timeline multi-pista simple, zooms y seguimientos automáticos, y mockups en un clic. Es más rápido que Premiere o CapCut para este caso de uso y sin marca de agua."
+        "a": "A diferencia de editores genéricos, Openvid  está optimizado para screen recording y demos: timeline multi-pista simple, zooms que colocas en la línea de tiempo, y mockups en un clic. Es más rápido que Premiere o CapCut para este caso de uso y sin marca de agua."
       }
     ]
   },
@@ -1660,7 +1659,7 @@
     "comparisonFeature": "Función",
     "comparisonRows": [
       ["Sin marca de agua", "✓", "—", "✓"],
-      ["Zooms cinemáticos con IA", "✓ Automático", "Manual", "Manual"],
+      ["Zooms cinemáticos", "✓ Integrado", "Manual", "Manual"],
       ["Mockups 3D", "✓ 1 clic", "No", "Plugin"],
       ["100% en el navegador, privado", "✓ Local", "Nube", "Instalación"]
     ],
@@ -1677,7 +1676,7 @@
     "features": [
       {
         "title": "Zooms cinemáticos",
-        "desc": "Sigue el cursor y enfoca. Velocidad y focus ajustables automáticamente con IA."
+        "desc": "Elige el momento y el punto de enfoque en la línea de tiempo y ajusta el nivel de zoom y la velocidad."
       },
       {
         "title": "Mockups 3D",
@@ -1696,7 +1695,7 @@
       },
       {
         "t": "Edita con zooms",
-        "d": "Añade zooms cinemáticos con IA, mockups 3D y ajusta tu timeline con precisión.",
+        "d": "Añade zooms cinemáticos, mockups 3D y ajusta tu timeline con precisión.",
         "tag": "Processing"
       },
       {

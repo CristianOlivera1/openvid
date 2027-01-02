@@ -1,28 +1,32 @@
 # Openvid
-> Free, AI-powered online video editor for crafting cinematic product demos and 3D device mockups entirely in the browser.
 
-## Overview
-Openvid transforms standard screen recordings into highly polished, professional product demos without the need for complex software like After Effects. By leveraging WebAssembly and WebGL, it ensures 100% privacy and local processing—your videos never leave your device. Users can add smooth zooms, interactive 3D device mockups (Rotato-style), cinematic camera tilts, and custom backgrounds to export a high-fidelity demo ready for launch.
+> Free browser-based video editor and screen recorder for product demos, with cinematic zooms and 2D and 3D device mockups. No watermark and nothing to install.
 
-## Key Capabilities
+Openvid turns screen recordings, videos and screenshots into product demos. Video editing and video export run locally in the browser, and projects are stored on the user's device. Zooms are placed on the timeline, where the user sets the focus point, zoom level and speed.
 
-*   **Local Video Processing:** Zero-cloud screen recording and drag-and-drop video upload (MP4, WebM, MKV). Everything runs locally in the browser.
-*   **Advanced 3D Device Mockups:** Wrap UI/UX workflows in realistic 3D smartphones, laptops, and monitors with full multi-axis rotational and perspective control.
-*   **2D Contextual Frames:** Add clean, customizable shells to your media, including Safari, Chrome, Arc, and Samsung frames.
-*   **Cinematic Camera Engine:** Dynamic focal zooms, smooth panning, tilt, and advanced 3D camera movements based on points of interest.
-*   **Rich Layering System:** Customize aesthetics with dynamic backgrounds, image masking (cutouts), drop shadows, typography, and SVG overlays.
-*   **High-Fidelity Export Engine:** Render locally at up to 4K resolution (3840×2160) @ 30fps. Supported export formats include MP4 (H.264), WebM (VP9 with alpha transparency support), and GIF.
+## Features
 
-## Technical Architecture
+- Input: screen recording with optional camera and microphone, or MP4, WebM, QuickTime and MKV upload
+- Photo mode: turn screenshots and images into mockups
+- 2D frames: 21 styles, including macOS, Chrome, Brave, VS Code, iPhone and Galaxy S24 Ultra
+- 3D devices: iPhone 13 Pro, 15 Pro, 17 Pro, iPhone Duo, iPad mini and laptop
+- Backgrounds: 280+ wallpapers, gradients, solid colors, custom images and transparency
+- Timeline: multiple video clips, audio tracks, zooms, camera movement, text, shapes and image overlays
+- Video export: MP4 (H.264) up to 4K at 30, 60 or 120 fps, WebM (VP8) with transparency, and GIF
+- Image export: PNG, JPG, WebP and AVIF
+- Interface languages: English, Spanish, Russian and Korean
 
-*   **Core Framework & UI:** Next.js 16, TypeScript, Tailwind CSS 4, Radix UI.
-*   **Video & Render Pipeline:** FFmpeg.wasm (in-browser rendering), MediaBunny, Three.js (3D effects), WebGL, HTML5 Canvas API.
-*   **Authentication:** Supabase Auth (OAuth support for Google, GitHub, and Twitch).
+## Pages
 
-## Target Audience & Use Cases
-Designed for indie hackers, founders, developer relations (DevRel) teams, and content creators who need to turn static screenshots or raw recordings into professional, launch-ready motion videos instantly.
+- [Home](https://openvid.dev/en): overview and FAQ
+- [Video editor](https://openvid.dev/en/video-editor): features and comparison with CapCut and Premiere
+- [Screen recorder](https://openvid.dev/en/screen-recorder): recording options
+- [Guide](https://openvid.dev/en/guide): how to record a screen in four steps
+- [Privacy policy](https://openvid.dev/en/privacy)
+- [Terms of service](https://openvid.dev/en/terms)
 
-## Resources & Links
-*   **Official Website:** https://openvid.dev
-*   **Discord Community:** https://discord.gg/kM5FtydGQ
-*   **GitHub Repository:** https://github.com/CristianOlivera1/openvid
+## Project
+
+- [Source code](https://github.com/CristianOlivera1/openvid): source available under the PolyForm Noncommercial 1.0.0 license
+- [Discord community](https://discord.gg/aBu5A2tBXb)
+- Created by Cristian Olivera

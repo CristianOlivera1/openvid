@@ -18,9 +18,12 @@ const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  for (const [key, value] of rateLimitStore) {
+    if (now > value.resetAt) rateLimitStore.delete(key);
+  }
   const entry = rateLimitStore.get(ip);
 
-  if (!entry || now > entry.resetAt) {
+  if (!entry) {
     rateLimitStore.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return false;
   }

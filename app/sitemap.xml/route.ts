@@ -4,8 +4,8 @@ import { LEGAL_UPDATED_AT } from '@/lib/seo';
 const BASE_URL = 'https://openvid.dev';
 
 const routes: Array<{ path: string; lastModified: string; priority: number; changeFrequency: string; locales?: string[] }> = [
-  { path: '', lastModified: '2026-12-23', priority: 1.0, changeFrequency: 'weekly' },
-  { path: '/video-editor', lastModified: '2026-12-23', priority: 0.9, changeFrequency: 'weekly' },
+  { path: '', lastModified: '2027-01-01', priority: 1.0, changeFrequency: 'weekly' },
+  { path: '/video-editor', lastModified: '2027-01-01', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/screen-recorder', lastModified: '2026-12-23', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/guide', lastModified: '2026-12-23', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/donate', lastModified: '2026-08-03', priority: 0.7, changeFrequency: 'monthly' },

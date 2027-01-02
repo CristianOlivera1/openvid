@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
@@ -14,6 +14,27 @@ interface AspectRatioSelectProps {
     customDimensions?: { width: number; height: number } | null;
     onCustomDimensionsChange?: (dimensions: { width: number; height: number }) => void;
 }
+
+const RATIO_SHAPE_CLASSES: Partial<Record<AspectRatio, string>> = {
+    "16:9": "aspect-video w-9",
+    "9:16": "aspect-[9/16] h-9",
+    "1:1": "aspect-square h-8",
+    "4:3": "aspect-[4/3] w-9",
+    "3:4": "aspect-[3/4] h-9",
+};
+
+const RatioShape = memo(function RatioShape({ ratio, isSelected }: { ratio: AspectRatio; isSelected: boolean }) {
+    if (ratio === "auto") {
+        return <Icon icon="lucide:maximize" width="24" className={isSelected ? "text-primary" : "opacity-60"} />;
+    }
+
+    return (
+        <div
+            className={`border-2 squircle-element transition-colors ${RATIO_SHAPE_CLASSES[ratio] ?? "aspect-square w-6"} ${isSelected ? "border-primary" : "border-foreground/40 group-hover:border-foreground/70"
+                }`}
+        />
+    );
+});
 
 export function AspectRatioSelect({
     value,
@@ -65,28 +86,6 @@ export function AspectRatioSelect({
         const standard = STANDARD_RATIOS.find((r) => r.id === value);
         return standard ? standard.label : t("labels.custom");
     })();
-
-    // Internal component to render rectangle/square ratio shapes
-    const RatioShape = ({ ratio, isSelected }: { ratio: AspectRatio; isSelected: boolean }) => {
-        if (ratio === "auto") {
-            return <Icon icon="lucide:maximize" width="24" className={isSelected ? "text-primary" : "opacity-60"} />;
-        }
-
-        const aspectClasses: Record<string, string> = {
-            "16:9": "aspect-video w-9",
-            "9:16": "aspect-[9/16] h-9",
-            "1:1": "aspect-square h-8",
-            "4:3": "aspect-[4/3] w-9",
-            "3:4": "aspect-[3/4] h-9",
-        };
-
-        return (
-            <div
-                className={`border-2 squircle-element transition-colors ${aspectClasses[ratio] || "aspect-square w-6"} ${isSelected ? "border-primary" : "border-foreground/40 group-hover:border-foreground/70"
-                    }`}
-            />
-        );
-    };
 
     return (
         <Popover open={isOpen} onOpenChange={handleOpenChange}>

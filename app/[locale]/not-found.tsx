@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { AuthProvider } from "@/app/contexts/useAuth";
+import { RecordingProvider } from "@/app/contexts/RecordingContext";
 import { Link } from "@/navigation";
 import Footer from "../components/common/Footer";
 import Header from "../components/common/Header";
@@ -12,6 +13,7 @@ export default function NotFound() {
   
   return (
     <AuthProvider>
+      <RecordingProvider>
         <Header />
 
       <div className="flex flex-col items-center justify-center min-h-dvh bg-[#050505] text-center px-6 relative overflow-hidden dark">
@@ -42,7 +44,8 @@ export default function NotFound() {
 
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,163,255,0.08)_0%,transparent_60%)] pointer-events-none" />
       </div>
-      <Footer/>
+        <Footer />
+      </RecordingProvider>
     </AuthProvider>
   );
 }

@@ -5,9 +5,11 @@ import { defaultLocale, locales, type Locale } from "@/i18n";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Inter, Roboto } from "next/font/google";
 import type { Metadata, Viewport } from "next";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import Script from "next/script";
 import { SuppressScriptWarning } from "@/app/components/common/SuppressScriptWarning";
 import { CrafterLaunchCard } from "@/app/components/common/CrafterLaunchCard";
+import { ThemeSync } from "@/app/components/common/ThemeSync";
+import { THEME_INLINE_SCRIPT } from "@/lib/theme";
 import {
   buildPageMetadata,
   getOgLocales,
@@ -16,22 +18,6 @@ import {
   SEO_OG_IMAGE,
 } from "@/lib/seo";
 import "../globals.css";
-
-const THEME_INLINE_SCRIPT = `
-(function () {
-  try {
-    var get = function (name) {
-      var match = document.cookie.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]*)"));
-      return match ? decodeURIComponent(match[1]) : null;
-    };
-    var preference = get("openvid_theme_pref") || get("openvid_theme") || "system";
-    var isDark = preference === "system"
-      ? window.matchMedia("(prefers-color-scheme: dark)").matches
-      : preference === "dark";
-    document.documentElement.classList.toggle("dark", isDark);
-  } catch {}
-})();
-`;
 
 const inter = Inter({
   subsets: ["latin"],
@@ -188,17 +174,13 @@ export default async function LocaleLayout({
           id="openvid-theme"
           dangerouslySetInnerHTML={{ __html: THEME_INLINE_SCRIPT }}
         />
-        <script
-          type="module"
-          async
-          src="https://launchcard.crafter.run/v1.js"
-        />
       </head>
       <body
         suppressHydrationWarning
         className={`${inter.variable} ${roboto.variable} ${inter.className} antialiased`}
       >
         <SuppressScriptWarning />
+        <ThemeSync />
         <NextIntlClientProvider
           key={locale}
           messages={publicMessages}
@@ -207,7 +189,22 @@ export default async function LocaleLayout({
           <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
           <CrafterLaunchCard />
         </NextIntlClientProvider>
-        {isProduction && gaId ? <GoogleAnalytics gaId={gaId} /> : null}
+        {isProduction && gaId ? (
+          <>
+            <Script
+              id="ga-init"
+              strategy="lazyOnload"
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config",${JSON.stringify(gaId)});`,
+              }}
+            />
+            <Script
+              id="ga"
+              strategy="lazyOnload"
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+            />
+          </>
+        ) : null}
       </body>
     </html>
   );

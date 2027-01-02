@@ -15,13 +15,21 @@ const intlMiddleware = createIntlMiddleware({
   alternateLinks: false,
 });
 
+function localizeRequest(request: NextRequest): NextResponse {
+  const response = intlMiddleware(request);
+  if (response.headers.has("location")) {
+    response.headers.set("Cache-Control", "private, no-store");
+  }
+  return response;
+}
+
 export default async function proxy(request: NextRequest) {
   const country = request.headers.get("x-vercel-ip-country") || "UNKNOWN";
 
   const needsAuth = shouldRefreshSession(request);
 
   if (!needsAuth) {
-    const intlResponse = intlMiddleware(request);
+    const intlResponse = localizeRequest(request);
     intlResponse.headers.set("x-user-country", country);
     return intlResponse;
   }
@@ -35,7 +43,7 @@ export default async function proxy(request: NextRequest) {
     return authRedirect;
   }
 
-  const intlResponse = intlMiddleware(request);
+  const intlResponse = localizeRequest(request);
   const didSetAuthCookies = applyAuthCookies(intlResponse);
   intlResponse.headers.set("x-user-country", country);
 
@@ -88,6 +96,6 @@ function forwardWithRefreshedRequest(
 
 export const config = {
   matcher: [
-    "/((?!api|ffmpeg|models|hdri|_next/static|_next/image|sitemap.xml|robots.txt|site.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|avif|webm|wasm|js|glb|gltf|webmanifest|json|ico)$).*)",
+    "/((?!api|ffmpeg|models|hdri|_next/static|_next/image|sitemap.xml|robots.txt|llms.txt|site.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|avif|webm|wasm|js|glb|gltf|webmanifest|json|ico)$).*)",
   ],
 };

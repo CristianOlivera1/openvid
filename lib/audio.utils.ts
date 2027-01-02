@@ -48,3 +48,20 @@ export function assignAudioLanes(
 
   return laneOf;
 }
+
+export function trimAudioTrackStart(
+  track: AudioTrack,
+  requestedStart: number,
+  minStart: number,
+  minDuration: number,
+): Required<Pick<AudioTrack, "startTime" | "duration" | "trimStart">> {
+  const end = track.startTime + track.duration;
+  const sourceStart = track.trimStart ?? 0;
+  const earliest = Math.max(0, minStart, track.startTime - sourceStart);
+  const startTime = Math.max(earliest, Math.min(end - minDuration, requestedStart));
+  return {
+    startTime,
+    duration: end - startTime,
+    trimStart: Math.max(0, sourceStart + (startTime - track.startTime)),
+  };
+}

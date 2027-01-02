@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback, useRef, useState } from "react";
+import { useDeferredAutoplay } from "@/hooks/useDeferredAutoplay";
 
 type Props = {
   src?: string;
@@ -14,6 +15,8 @@ export const HeroSquircleVideo = memo(function HeroSquircleVideo({
   className = "size-[92px] left-[84%] top-[22%] sm:size-[64px] sm:left-[50%] sm:top-[82%] lg:size-[104px] lg:left-[84%] lg:top-[22%]",
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useDeferredAutoplay(videoRef);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const startPosRef = useRef({ x: 0, y: 0 });
   const pointerIdRef = useRef<number | null>(null);
@@ -75,11 +78,11 @@ export const HeroSquircleVideo = memo(function HeroSquircleVideo({
     >
       <div className="relative size-full overflow-hidden squircle-element-camera shadow-[0_10px_40px_rgba(0,0,0,0.45)] ring-1 ring-white/15 bg-black rounded-[20px]">
         <video
-          autoPlay
+          ref={videoRef}
           loop
           muted
           playsInline
-          preload="metadata"
+          preload="none"
           poster={poster}
           draggable={false}
           onDragStart={(e) => e.preventDefault()}

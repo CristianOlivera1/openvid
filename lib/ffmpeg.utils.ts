@@ -1,4 +1,4 @@
-import { VideoTrackClip } from "@/types/video-track.types";
+import type { VideoTrackClip } from "@/types/video-track.types";
 
 export function buildAtempoChain(speed: number): string {
     if (!speed || speed <= 0) return "atempo=1.0";
@@ -20,6 +20,17 @@ export function getActiveClipAtTime(clips: VideoTrackClip[], timelineTime: numbe
         }
     }
     return null;
+}
+
+export function resolveClipFrame(clips: VideoTrackClip[], timelineTime: number): { clip: VideoTrackClip; clipTime: number } {
+    const active = getActiveClipAtTime(clips, timelineTime);
+    if (active) return active;
+    const ordered = [...clips].sort((a, b) => a.startTime - b.startTime);
+    const clip = ordered.findLast((candidate) => candidate.startTime <= timelineTime) ?? ordered[0];
+    return {
+        clip,
+        clipTime: timelineTime < clip.startTime ? clip.trimStart : Math.max(clip.trimStart, clip.trimEnd - 0.001),
+    };
 }
 
 export function resolveClipTrimStart(clips: VideoTrackClip[] | undefined, fallbackTimelineStart: number): number {

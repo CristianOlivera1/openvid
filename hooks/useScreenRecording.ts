@@ -8,6 +8,7 @@ import { DEFAULT_RECORDING_SETUP, requestCameraStream, requestMicrophoneStream }
 import { clearAllThumbnailCache } from "@/lib/thumbnail-cache";
 import { clearVideoTrack } from "@/lib/video-upload-cache";
 import { clearVideoProjectAndAudios } from "@/lib/video-project-cache";
+import { downloadBlob } from "@/lib/video.utils";
 import { normalizeRecordingBlob, probeBlobDuration, type NormalizedRecording } from "@/lib/webm-duration.utils";
 
 export type { RecordingState, RecordingResult, VideoData, RecordingContextType };
@@ -111,13 +112,13 @@ async function saveVideoToIndexedDB(
       height: extras.height ?? null,
     };
     const putRequest = store.put(videoData, "currentVideo");
-    putRequest.onsuccess = () => {
+    transaction.oncomplete = () => {
       db.close();
       resolve(videoId);
     };
-    putRequest.onerror = () => {
+    transaction.onabort = () => {
       db.close();
-      reject(putRequest.error);
+      reject(transaction.error ?? putRequest.error);
     };
   });
 }
@@ -394,6 +395,8 @@ export function useScreenRecording() {
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
   const cameraConfigRef = useRef<CameraConfig | null>(null);
   const cancelledRef = useRef(false);
+  const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     stateRef.current = state;
@@ -444,6 +447,14 @@ export function useScreenRecording() {
   }, [state]);
 
   const cleanupStreams = useCallback(() => {
+    if (countdownTimerRef.current) {
+      clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
+    if (startTimerRef.current) {
+      clearTimeout(startTimerRef.current);
+      startTimerRef.current = null;
+    }
     if (screenStreamRef.current) {
       screenStreamRef.current.getTracks().forEach((t) => t.stop());
       screenStreamRef.current = null;
@@ -464,13 +475,19 @@ export function useScreenRecording() {
   }, []);
 
   const stopRecording = useCallback(() => {
+    if (startTimerRef.current) {
+      cleanupStreams();
+      setState("idle");
+      restoreOriginals();
+      return;
+    }
     if (screenRecorderRef.current && screenRecorderRef.current.state !== "inactive") {
       screenRecorderRef.current.stop();
     }
     if (cameraRecorderRef.current && cameraRecorderRef.current.state !== "inactive") {
       cameraRecorderRef.current.stop();
     }
-  }, []);
+  }, [cleanupStreams, restoreOriginals]);
 
   const updateCameraConfig = useCallback((partial: Partial<CameraConfig>) => {
     setCameraConfig((prev) => (prev ? { ...prev, ...partial } : prev));
@@ -583,6 +600,7 @@ export function useScreenRecording() {
 
           } catch (err) {
             console.error("Error saving recording:", err);
+            if (screenBlob?.size) downloadBlob(screenBlob, "openvid-recording.webm");
             setError("Error processing video");
             setState("idle");
             restoreOriginals();
@@ -617,7 +635,8 @@ export function useScreenRecording() {
         }
 
         setState("recording");
-        setTimeout(() => {
+        startTimerRef.current = setTimeout(() => {
+          startTimerRef.current = null;
           startTimeRef.current = Date.now();
           screenRecorder.start(1000);
           cameraRecorder?.start(1000);
@@ -724,14 +743,20 @@ export function useScreenRecording() {
           }
         };
 
+        if (screenStream.getVideoTracks()[0].readyState === "ended") {
+          cleanupStreams();
+          return;
+        }
+
         setState("countdown");
         setCountdown(4);
         let count = 4;
-        const countdownInterval = setInterval(() => {
+        countdownTimerRef.current = setInterval(() => {
           count -= 1;
           setCountdown(count);
           if (count <= 0) {
-            clearInterval(countdownInterval);
+            if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
+            countdownTimerRef.current = null;
             startRecording(finalScreenStream, camStream);
           }
         }, 1000);

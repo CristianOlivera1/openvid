@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { Icon } from "@iconify/react";
+import { memo, useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { Icon as IconifyIcon } from "@iconify/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations } from "next-intl";
+import { useDeferredAutoplay } from "@/hooks/useDeferredAutoplay";
 import { calculateSmoothZoom } from "@/lib/canvas.utils";
 import { zoomLevelToFactor, type ZoomFragment, type ZoomMovement } from "@/types/zoom.types";
 import { formatTime } from "@/lib";
@@ -35,6 +36,7 @@ import { BackgroundPanel, DraggableRange, MiniSidebar, TimelineClipContent, Zoom
 import { HeroSquircleVideo } from "../../../../components/ui/HeroSquircleVideo";
 
 const RENDER_HEADROOM = 3;
+const Icon = memo(IconifyIcon);
 
 function EditorCanvas({
   videoRef,
@@ -179,11 +181,10 @@ function EditorCanvas({
             >
               <video
                 ref={videoRef}
-                autoPlay
                 loop
                 muted
                 playsInline
-                preload="metadata"
+                preload="none"
                 poster="/images/pages/preview-editor-poster.webp"
                 onLoadedMetadata={onLoadedMetadata}
                 draggable={false}
@@ -490,6 +491,8 @@ export default function HeroEditorPreview() {
   const rafRef = useRef<number | null>(null);
   const dragEaseRafRef = useRef<number | null>(null);
   const initializedTimelineRef = useRef(false);
+
+  useDeferredAutoplay(videoRef);
 
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);

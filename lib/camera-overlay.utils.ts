@@ -11,15 +11,15 @@ export async function drawCameraOverlayToCtx(
     canvasWidth: number,
     canvasHeight: number,
     camVideo: HTMLVideoElement | null,
-    mainVideo: HTMLVideoElement | null,
+    mainTime: number | null,
     cameraConfig: CameraConfig | null,
 ) {
     if (!camVideo || !cameraConfig || !cameraConfig.enabled) return;
     if (!camVideo.videoWidth || !camVideo.videoHeight) return;
 
-    if (mainVideo && camVideo.paused) {
-        const targetTime = Math.min(mainVideo.currentTime, Math.max(0, camVideo.duration - 0.1));
-        if (Math.abs(camVideo.currentTime - targetTime) > 0.05) {
+    if (mainTime !== null && camVideo.paused) {
+        const targetTime = Math.min(mainTime, Math.max(0, camVideo.duration - 0.1));
+        if (Math.abs(camVideo.currentTime - targetTime) > 0.02) {
             try {
                 camVideo.currentTime = targetTime;
                 await new Promise<void>((resolve) => {

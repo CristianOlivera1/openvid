@@ -5,6 +5,7 @@ import Header from "@/app/components/common/Header";
 import RecordingOverlay from "@/app/components/ui/RecordingOverlay";
 import { RecordingProvider } from "@/app/contexts/RecordingContext";
 import { AuthProvider } from "@/app/contexts/useAuth";
+import { PageScrollbar } from "@/components/ui/PageScrollbar";
 import { ReactLenis } from "lenis/react";
 
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
@@ -26,6 +27,7 @@ export default function HomeLayout({ children }: { children: React.ReactNode }) 
                         </main>
                         <Footer />
                     </div>
+                    <PageScrollbar />
                     <RecordingOverlay />
                 </ReactLenis>
             </RecordingProvider>

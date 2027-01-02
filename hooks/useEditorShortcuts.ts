@@ -108,11 +108,12 @@ export function useEditorShortcuts({
             const isInputFocused = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
             if (isInputFocused) return;
 
-            if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+            if (!e.ctrlKey && !e.metaKey) return;
+            const key = e.key.toLowerCase();
+            if (key === 'z' && !e.shiftKey) {
                 e.preventDefault();
                 if (canUndo) { handleUndo(); }
-            }
-            if (((e.ctrlKey || e.metaKey) && e.key === 'y') || ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'z')) {
+            } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
                 e.preventDefault();
                 if (canRedo) { handleRedo(); }
             }
@@ -192,6 +193,7 @@ export function useEditorShortcuts({
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.defaultPrevented) return;
             if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
                 return;
             }

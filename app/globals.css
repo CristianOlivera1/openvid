@@ -240,6 +240,16 @@
   overflow: hidden;
 }
 
+@media (pointer: fine) {
+  html:has([data-page-scrollbar]) {
+    scrollbar-width: none;
+  }
+
+  html:has([data-page-scrollbar])::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .lenis.lenis-smooth iframe {
   pointer-events: none;
 }
