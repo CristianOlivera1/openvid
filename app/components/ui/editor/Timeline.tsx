@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useMemo, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { motion, useMotionValue, useTransform, animate, PanInfo } from "framer-motion";
-import { formatTime, getZoomMultiplier } from "@/lib/video.utils";
+import { formatTime } from "@/lib/video.utils";
+import { formatRulerTime, getRulerMarkers, getRulerStep, getTimelineZoomRatio } from "@/lib/timeline-scale";
 import { TIMELINE_LABEL_WIDTH, MIN_TRIM_DURATION } from "@/lib/constants";
 import { CAMERA_KEYFRAME_ROW_HEIGHT, DEFAULT_MOVEMENT_DURATION, DEFAULT_ZOOM_FRAGMENT_DURATION, ELEMENT_ROW_HEIGHT, VIDEO_ROW_HEIGHT, type TimelineProps } from "@/types/timeline.types";
 import LabelSidebar from "./LabelSidebar";
@@ -24,6 +25,7 @@ import { getClipTrimInfo } from "@/types/video-track.types";
 import type { MockupCameraKeyframe } from "@/lib/viewer-controls3d";
 import type { CameraOverlayKeyframe } from "@/lib/camera-overlay-animation";
 const TAIL_PAD = 96;
+const RULER_BUFFER_PX = 400;
 
 function CameraKeyframeMarker<T extends { id: string; time: number }>({
     keyframe,
@@ -273,6 +275,11 @@ export function Timeline({
         timelineProgress: number;
         pointerOffset: number;
     } | null>(null);
+    const previousZoomLevelRef = useRef(zoomLevel);
+    const previousPlayheadPositionRef = useRef(0);
+    const scrollLeftRef = useRef(0);
+    const autoScrolledTimeRef = useRef(currentTime);
+    const [rulerOffset, setRulerOffset] = useState(0);
     const [trackWidth, setTrackWidth] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
     const [isDraggingTrim, setIsDraggingTrim] = useState<'start' | 'end' | null>(null);
@@ -321,8 +328,8 @@ export function Timeline({
     const contentWidth = useMemo(() => {
         if (trackWidth === 0) return 0;
         const availableWidth = trackWidth - TRACK_PADDING;
-        return availableWidth * getZoomMultiplier(zoomLevel);
-    }, [trackWidth, zoomLevel]);
+        return availableWidth * getTimelineZoomRatio(zoomLevel, availableWidth, scaledDuration);
+    }, [trackWidth, zoomLevel, scaledDuration]);
 
     const timelineWidth = useMemo(() => {
         return speed > 0 ? contentWidth / speed : contentWidth;
@@ -455,16 +462,18 @@ export function Timeline({
         };
     }, []);
 
-    const timeMarkers = useMemo(() => {
-        if (outputDuration === 0 || validDuration === 0) return [];
-        const baseInterval = outputDuration / 6;
-        const adjustedInterval = baseInterval / Math.sqrt(getZoomMultiplier(zoomLevel));
-        const markerCount = Math.ceil(outputDuration / adjustedInterval) + 1;
-        return Array.from({ length: Math.min(markerCount, 50) }, (_, i) => ({
-            time: adjustedInterval * i,
-            position: (adjustedInterval * i / validDuration) * contentWidth
-        })).filter(m => m.time <= outputDuration);
-    }, [outputDuration, validDuration, zoomLevel, contentWidth]);
+    const rulerPixelsPerSecond = validDuration > 0 ? contentWidth / validDuration : 0;
+    const rulerStep = getRulerStep(rulerPixelsPerSecond);
+    const timeMarkers = useMemo(
+        () => getRulerMarkers(outputDuration, rulerPixelsPerSecond, rulerOffset - RULER_BUFFER_PX, rulerOffset + trackWidth + RULER_BUFFER_PX * 2),
+        [outputDuration, rulerPixelsPerSecond, rulerOffset, trackWidth]
+    );
+
+    const handleTimelineScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
+        const { scrollLeft } = event.currentTarget;
+        scrollLeftRef.current = scrollLeft;
+        setRulerOffset(Math.floor(scrollLeft / RULER_BUFFER_PX) * RULER_BUFFER_PX);
+    }, []);
 
     const keyframeSnapPoints = useMemo(() => {
         const clipEdges = videoClips.length > 0
@@ -609,6 +618,8 @@ export function Timeline({
         const scrollEl = trackRef.current;
         if (!scrollEl) return;
         if (isDragging || isDraggingTrim || isDraggingPlayhead) return;
+        if (autoScrolledTimeRef.current === currentTime) return;
+        autoScrolledTimeRef.current = currentTime;
         const visibleWidth = scrollEl.clientWidth;
         const scrollLeft = scrollEl.scrollLeft;
         const margin = 120;
@@ -617,7 +628,7 @@ export function Timeline({
         } else if (playheadPosition > scrollLeft + visibleWidth - margin) {
             scrollEl.scrollTo({ left: playheadPosition - visibleWidth + margin, behavior: isPlaying ? 'auto' : 'smooth' });
         }
-    }, [playheadPosition, isDragging, isDraggingTrim, isDraggingPlayhead, isPlaying]);
+    }, [currentTime, playheadPosition, isDragging, isDraggingTrim, isDraggingPlayhead, isPlaying]);
 
     useEffect(() => {
         const scrollEl = trackRef.current;
@@ -749,16 +760,27 @@ export function Timeline({
     // Restore after React commits the requested zoom and its rendered track width.
     useLayoutEffect(() => {
         const anchor = pendingZoomAnchorRef.current;
-        if (!anchor || zoomLevel !== anchor.zoomLevel) return;
+        const zoomChanged = previousZoomLevelRef.current !== zoomLevel;
+        const previousPlayheadPosition = previousPlayheadPositionRef.current;
+        previousZoomLevelRef.current = zoomLevel;
+        previousPlayheadPositionRef.current = playheadPosition;
+        if (!zoomChanged) return;
         pendingZoomAnchorRef.current = null;
 
         const scrollEl = trackRef.current;
         if (!scrollEl) return;
-        const nextScrollLeft =
-            anchor.timelineProgress * timelineWidth + TIMELINE_LABEL_WIDTH - anchor.pointerOffset;
+        let nextScrollLeft: number;
+        if (anchor?.zoomLevel === zoomLevel) {
+            nextScrollLeft = anchor.timelineProgress * timelineWidth + TIMELINE_LABEL_WIDTH - anchor.pointerOffset;
+        } else {
+            const viewportWidth = scrollEl.clientWidth - TIMELINE_LABEL_WIDTH;
+            const playheadOffset = previousPlayheadPosition - scrollLeftRef.current;
+            const isPlayheadVisible = playheadOffset >= 0 && playheadOffset <= viewportWidth;
+            nextScrollLeft = playheadPosition - (isPlayheadVisible ? playheadOffset : viewportWidth / 2);
+        }
         const maxScrollLeft = Math.max(0, scrollEl.scrollWidth - scrollEl.clientWidth);
         scrollEl.scrollLeft = Math.max(0, Math.min(maxScrollLeft, nextScrollLeft));
-    }, [zoomLevel, timelineWidth]);
+    }, [zoomLevel, timelineWidth, playheadPosition]);
 
     /** Requests a bounded zoom and saves the pointer position for the committed layout. */
     const changeTimelineZoom = useCallback((direction: 1 | -1, clientX?: number) => {
@@ -858,6 +880,7 @@ export function Timeline({
                 <div className="flex-1 flex flex-col relative overflow-hidden">
                     <div
                         ref={trackRef}
+                        onScroll={handleTimelineScroll}
                         className={`flex-1 overflow-x-auto custom-scrollbar pr-2 ${audioTracks.length > 0 || elementLaneCount > 1 || canvasElements.length > 0 || showMovementRow || showCameraTrack || showCameraOverlayTrack
                             ? "overflow-y-auto no-scrollbar"
                             : "overflow-y-hidden"
@@ -923,23 +946,23 @@ export function Timeline({
                                         className="absolute inset-0 opacity-20 pointer-events-none"
                                         style={{
                                             backgroundImage: `linear-gradient(to right, #ccc 1px, transparent 1px)`,
-                                            backgroundSize: `${10 * zoomLevel}px 6px`,
+                                            backgroundSize: `${(rulerStep * rulerPixelsPerSecond) / 5}px 6px`,
                                             backgroundPosition: `0px 6px`,
                                             backgroundRepeat: 'repeat-x'
                                         }}
                                     />
                                     <div className="absolute inset-0 pointer-events-none">
-                                        {validDuration > 0 && timeMarkers.map((marker, i) => (
+                                        {validDuration > 0 && timeMarkers.map((marker) => (
                                             <span
-                                                key={i}
+                                                key={marker.time}
                                                 className="absolute top-1 select-none text-[11px] leading-none text-muted-foreground/70 font-mono"
                                                 style={{
                                                     left: marker.position,
-                                                    transform: i === 0 ? 'translateX(0)' : i === timeMarkers.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)',
+                                                    transform: marker.align === 'start' ? 'translateX(0)' : marker.align === 'end' ? 'translateX(-100%)' : 'translateX(-50%)',
                                                     textShadow: '0 0 2px var(--color-background), 0 0 4px var(--color-background)'
                                                 }}
                                             >
-                                                {formatTime(marker.time)}
+                                                {formatRulerTime(marker.time, rulerStep)}
                                             </span>
                                         ))}
                                     </div>
@@ -992,7 +1015,7 @@ export function Timeline({
                                                     >
                                                         <div className="absolute inset-0 flex items-center overflow-hidden">
                                                             <div className="flex h-full w-full">
-                                                                {videoUrl && Array.from({ length: Math.max(1, Math.ceil(getZoomMultiplier(zoomLevel) * 3)) }).map((_, i) => (
+                                                                {videoUrl && Array.from({ length: Math.ceil(zoomLevel * 3) }).map((_, i) => (
                                                                     <div
                                                                         key={i}
                                                                         className="h-full flex-1 border-r border-[#34A853]/10 last:border-r-0"

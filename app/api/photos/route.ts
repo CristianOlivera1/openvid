@@ -11,16 +11,6 @@ export interface UnifiedPhoto {
     height: number;
 }
 
-type Provider = "unsplash" | "pexels" | "pixabay";
-const PROVIDERS: Provider[] = ["unsplash", "pexels", "pixabay"];
-
-let providerIndex = 0;
-function getNextProvider(): Provider {
-    const provider = PROVIDERS[providerIndex];
-    providerIndex = (providerIndex + 1) % PROVIDERS.length;
-    return provider;
-}
-
 interface UnsplashPhoto {
     id: string;
     urls: { regular: string; small: string };
@@ -180,12 +170,16 @@ async function getDiscovery(): Promise<UnifiedPhoto[]> {
 }
 
 async function getSearch(query: string, page: number, perPage: number): Promise<UnifiedPhoto[]> {
-    const provider = getNextProvider();
-    switch (provider) {
-        case "unsplash": return fetchUnsplash(query, page, perPage);
-        case "pexels":   return fetchPexels(query, page, perPage);
-        case "pixabay":  return fetchPixabay(query, page, perPage);
-    }
+    const providers = [
+        env.unsplash.accessKey && fetchUnsplash,
+        env.pexels.apiKey && fetchPexels,
+        env.pixabay.apiKey && fetchPixabay,
+    ].filter((provider) => !!provider);
+    if (providers.length === 0) return [];
+
+    const providerPage = Math.floor((page - 1) / providers.length) + 1;
+    const start = (page - 1) % providers.length;
+    return providers[start](query, providerPage, perPage);
 }
 
 export async function GET(request: Request) {

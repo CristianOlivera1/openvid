@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     return {
       from: FROM_EMAIL,
       to: [user.email],
-      reply_to: REPLY_TO_EMAIL,
+      replyTo: REPLY_TO_EMAIL,
       subject: user.first_name ? `${user.first_name}, transform your recordings into 3D mockups today` : "Transform your recordings into 3D mockups today",
       headers: {
         "List-Unsubscribe": `<${unsubscribeUrl}>`,

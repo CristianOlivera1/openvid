@@ -23,9 +23,9 @@ type Props = {
 
 const HOME_COPY = {
   es: {
-    title: "Crea demos profesionales y edita videos en segundos",
+    title: "Editor de demos de producto y grabador de pantalla",
     description:
-      "Editor de video online gratuito con IA. Graba pantalla, zooms cinemáticos, mockups 3D y exporta en HD. Sin marca de agua.",
+      "Graba tu pantalla y crea demos de producto en el navegador con zooms cinemáticos, mockups 3D y fondos. Gratis, sin marca de agua y hasta en 4K.",
     keywords: [
       "editor de video",
       "grabar pantalla",
@@ -38,9 +38,9 @@ const HOME_COPY = {
     ],
   },
   en: {
-    title: "Create Professional Demos and Edit Videos in Seconds",
+    title: "Product Demo Video Editor and Screen Recorder",
     description:
-      "Free AI-powered online video editor. Screen recorder, cinematic zooms, 3D mockups, and HD export. No watermark.",
+      "Record your screen and create product demos in your browser with cinematic zooms, 3D mockups and backgrounds. Free, no watermark, up to 4K.",
     keywords: [
       "video editor",
       "screen recorder",
@@ -53,10 +53,9 @@ const HOME_COPY = {
     ],
   },
   ru: {
-    title:
-      "Создавайте профессиональные демонстрации и редактируйте видео за секунды",
+    title: "Редактор демо продукта и запись экрана онлайн",
     description:
-      "Бесплатный онлайн-редактор видео с ИИ. Запись экрана, кинематические зумы, 3D-макеты и экспорт в HD. Без водяного знака.",
+      "Записывайте экран и создавайте демо продукта в браузере: плавные зумы, 3D-мокапы и фоны. Бесплатно, без водяных знаков, до 4K.",
     keywords: [
       "редактор видео",
       "запись экрана",
@@ -68,9 +67,9 @@ const HOME_COPY = {
     ],
   },
   ko: {
-    title: "몇 초 만에 전문적인 데모를 만들고 동영상을 편집하세요",
+    title: "제품 데모 동영상 에디터 및 화면 녹화",
     description:
-      "무료 AI 기반 온라인 동영상 에디터. 화면 녹화, 시네마틱 줌, 3D 목업, HD 내보내기. 워터마크 없음.",
+      "브라우저에서 화면을 녹화하고 시네마틱 줌, 3D 목업, 배경으로 제품 데모를 만드세요. 무료, 워터마크 없음, 최대 4K.",
     keywords: [
       "동영상 에디터",
       "화면 녹화",

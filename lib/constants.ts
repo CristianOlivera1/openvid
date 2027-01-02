@@ -33,23 +33,6 @@ export const TIMELINE_LABEL_WIDTH = 56;
  */
 export const MIN_TRIM_DURATION = 0.5;
 
-/**
- * Tabla de multiplicadores de zoom para el timeline
- * zoom 1× → 1.0 (sin estiramiento), zoom 10× → 2.5 (estiramiento moderado)
- */
-export const TIMELINE_ZOOM_SCALE: Record<number, number> = {
-    1: 1.0,
-    2: 1.2,
-    3: 1.4,
-    4: 1.6,
-    5: 1.8,
-    6: 2.0,
-    7: 2.1,
-    8: 2.2,
-    9: 2.35,
-    10: 2.5,
-};
-
 // Mockups con header → solo esquinas INFERIORES del video redondeadas
 export const BOTTOM_ONLY_RADIUS_MOCKUPS = ["macos", "macos-glass", "macos-ghost", "macos-ghost-glass", "vscode", "macos-dark-ide", "macos-ghost-ide", "brave", "brave-glass", "browser-tab-glass", "chrome", "chrome-glass", "s24-ultra", "glass-curve", "glass-full", "iphone-slim", "hard-shell"];
 

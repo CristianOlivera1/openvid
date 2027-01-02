@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Link } from "@/navigation";
@@ -7,6 +7,7 @@ import { UserMenu } from "./UserMenu";
 import { MobileMenu } from "./MobileMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { useTranslations } from "next-intl";
+import { useHydrated } from "@/hooks/useHydrated";
 import { Icon } from "@iconify/react";
 import { getIsMobileSnapshot } from "@/lib/layers.utils";
 import { Button } from "@/components/ui/button";
@@ -15,31 +16,21 @@ import { useRecording } from "@/app/contexts/RecordingContext";
 import RecordingSetupDialog from "../ui/RecordingSetupDialog";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
 export default function Header() {
   const t = useTranslations("header");
   const tRecording = useTranslations("recording.steps");
   const tTour = useTranslations("tour");
   
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+  const isScrolled = useSyncExternalStore(subscribeToScroll, () => window.scrollY > 20, () => false);
+  const isMounted = useHydrated();
   const { startCountdown, stopRecording, isRecording, isCountdown, isProcessing } = useRecording();
   const [setupDialogOpen, setSetupDialogOpen] = useState(false);
   const [showMobileAlert, setShowMobileAlert] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsMounted(true);
-    }, 0);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   useEffect(() => {
     const tourCompleted = localStorage.getItem("openvid-tour-completed");

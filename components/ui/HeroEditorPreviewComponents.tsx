@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useRef, useCallback } from "react";
-import { Icon } from "@iconify/react";
+import { Icon as IconifyIcon } from "@iconify/react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { zoomLevelToFactor, type ZoomFragment } from "@/types/zoom.types";
@@ -21,6 +21,8 @@ import {
   ZOOM_MIN_DURATION,
   clamp,
 } from "@/lib/editor-preview-hero.utils";
+
+const Icon = memo(IconifyIcon);
 
 export const DraggableRange = memo(function DraggableRange({
   start,

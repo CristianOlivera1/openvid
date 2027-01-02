@@ -6,15 +6,9 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/utils/supabase/client";
 import { Link, usePathname, useRouter } from "@/navigation";
+import { DARK_MQ, THEMES, isDarkTheme, readStoredTheme, writeThemeCookie, type Theme } from "@/lib/theme";
 
-type Theme = "light" | "dark" | "system";
-
-const THEMES: Theme[] = ["light", "dark", "system"];
-const DARK_MQ = "(prefers-color-scheme: dark)";
 const EDITOR_ROOT_ID = "editor-root";
-const THEME_COOKIE = "openvid_theme";
-const THEME_PREF_COOKIE = "openvid_theme_pref";
-const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 const THEME_ICONS: Record<Theme, string> = {
   light: "lucide:sun",
@@ -25,25 +19,10 @@ const THEME_ICONS: Record<Theme, string> = {
 const itemClasses =
   "flex items-center gap-3 px-3 py-2 text-sm text-popover-foreground/85 hover:text-popover-foreground hover:bg-muted rounded-lg transition-colors cursor-pointer outline-none";
 
-function isDarkResolved(theme: Theme): boolean {
-  return (
-    theme === "dark" ||
-    (theme === "system" &&
-      typeof window !== "undefined" &&
-      window.matchMedia(DARK_MQ).matches)
-  );
-}
-
 function applyThemeClass(theme: Theme, isEditorPage: boolean) {
-  const dark = isDarkResolved(theme);
+  const dark = isDarkTheme(theme);
   document.documentElement.classList.toggle("dark", !isEditorPage || dark);
   document.getElementById(EDITOR_ROOT_ID)?.classList.toggle("dark", dark);
-}
-
-function writeThemeCookie(theme: Theme) {
-  const dark = isDarkResolved(theme);
-  document.cookie = `${THEME_COOKIE}=${dark ? "dark" : "light"}; path=/; max-age=${THEME_COOKIE_MAX_AGE}; samesite=lax`;
-  document.cookie = `${THEME_PREF_COOKIE}=${theme}; path=/; max-age=${THEME_COOKIE_MAX_AGE}; samesite=lax`;
 }
 
 interface UserMenuDropdownProps {
@@ -62,7 +41,7 @@ export function UserMenuDropdown({
   const pathname = usePathname();
   const router = useRouter();
   const isEditorPage = pathname.startsWith("/editor");
-  const [theme, setTheme] = useState<Theme>("system");
+  const [theme, setTheme] = useState<Theme>(readStoredTheme);
   const [isSavingTheme, setIsSavingTheme] = useState(false);
   const themeSyncedRef = useRef(false);
   const supabase = useMemo(() => createClient(), []);

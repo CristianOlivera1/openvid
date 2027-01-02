@@ -188,7 +188,6 @@ export function VideosMenu({
       <div className="bg-muted/70 border border-border squircle-element p-3 shrink-0 mb-1 space-y-2">
         <TickSliderControl
           label={t("speed")}
-          helperText={t("speedExport")}
           icon="solar:play-speed-bold"
           value={globalSpeed}
           min={0.5}

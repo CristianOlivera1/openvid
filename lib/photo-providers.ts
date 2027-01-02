@@ -57,7 +57,7 @@ export async function fetchPhotosWithCache(
     }
 
     const photos = await fetchPhotos(query, page, perPage);
-    searchCache.set(cacheKey, { photos, timestamp: Date.now() });
+    if (photos.length > 0) searchCache.set(cacheKey, { photos, timestamp: Date.now() });
 
     return photos;
 }

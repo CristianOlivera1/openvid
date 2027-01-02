@@ -9,6 +9,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
+import { useHydrated } from "@/hooks/useHydrated";
 
 export function MobileMenu() {
   const t = useTranslations('header');
@@ -18,15 +19,7 @@ export function MobileMenu() {
   const { user, signOut } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    const frameId = requestAnimationFrame(() => {
-      setIsMounted(true);
-    });
-
-    return () => cancelAnimationFrame(frameId);
-  }, []);
+  const isMounted = useHydrated();
 
   useEffect(() => {
     const checkVideo = () => {

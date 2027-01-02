@@ -1,7 +1,7 @@
 {
   "name": "Openvid - Professional Video Editor",
   "short_name": "Openvid",
-  "description": "Free AI-powered online video editor. Screen recorder, cinematic zooms, professional mockups, and HD export. No watermark.",
+  "description": "Free online video editor. Screen recorder, cinematic zooms, professional mockups, and HD export. No watermark.",
   "start_url": "/en",
   "scope": "/",
   "display": "standalone",

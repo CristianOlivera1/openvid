@@ -210,10 +210,10 @@ export function generateWebAppSchema(locale: 'es' | 'en' | 'ru' | 'ko'): WebAppl
   const content = {
     es: {
       name: 'Openvid - Editor de Video Online',
-      description: 'Editor de video online gratuito con IA. Graba pantalla, añade zooms cinemáticos, mockups profesionales y exporta en HD sin marca de agua.',
+      description: 'Editor de video online gratuito. Graba pantalla, añade zooms cinemáticos, mockups profesionales y exporta en HD sin marca de agua.',
       features: [
         'Grabación de pantalla HD',
-        'Zooms cinemáticos con IA',
+        'Zooms cinemáticos',
         'Mockups profesionales',
         'Sin marca de agua',
         'Exportación en alta calidad',
@@ -222,10 +222,10 @@ export function generateWebAppSchema(locale: 'es' | 'en' | 'ru' | 'ko'): WebAppl
     },
     en: {
       name: 'Openvid - Online Video Editor',
-      description: 'Free AI-powered online video editor. Screen recorder, cinematic zooms, professional mockups, and HD export without watermark.',
+      description: 'Free online video editor. Screen recorder, cinematic zooms, professional mockups, and HD export without watermark.',
       features: [
         'HD screen recording',
-        'AI-powered cinematic zooms',
+        'Cinematic zooms',
         'Professional mockups',
         'No watermark',
         'High quality export',
@@ -234,10 +234,10 @@ export function generateWebAppSchema(locale: 'es' | 'en' | 'ru' | 'ko'): WebAppl
     },
     ru: {
       name: 'Openvid - Online Video Editor',
-      description: 'Бесплатный онлайн-видеоредактор на базе ИИ. Запись экрана, кинематографичное приближение, профессиональные мокапы и экспорт в HD без водяных знаков.',
+      description: 'Бесплатный онлайн-видеоредактор. Запись экрана, кинематографичное приближение, профессиональные мокапы и экспорт в HD без водяных знаков.',
       features: [
         'Запись экрана в HD',
-        'Кинематографичное приближение на базе ИИ',
+        'Кинематографичное приближение',
         'Профессиональные мокапы',
         'Без водяных знаков',
         'Экспорт в высоком качестве',
@@ -246,10 +246,10 @@ export function generateWebAppSchema(locale: 'es' | 'en' | 'ru' | 'ko'): WebAppl
     },
     ko: {
       name: 'Openvid - 온라인 동영상 에디터',
-      description: '무료 AI 기반 온라인 동영상 에디터. 화면을 녹화하고 시네마틱 줌, 전문 목업을 추가해 워터마크 없이 HD로 내보내세요.',
+      description: '무료 온라인 동영상 에디터. 화면을 녹화하고 시네마틱 줌, 전문 목업을 추가해 워터마크 없이 HD로 내보내세요.',
       features: [
         'HD 화면 녹화',
-        'AI 기반 시네마틱 줌',
+        '시네마틱 줌',
         '전문 목업',
         '워터마크 없음',
         '고화질 내보내기',

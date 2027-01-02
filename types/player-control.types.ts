@@ -10,8 +10,8 @@ export interface PlayerControlsProps {
     zoomLevel: number;
     customAspectRatio?: { width: number; height: number } | null;
     onTogglePlayPause: () => void;
-    onSkipBackward: () => void;
-    onSkipForward: () => void;
+    onSkip: (seconds: number) => void;
+    onStepFrame: (direction: 1 | -1) => void;
     onToggleFullscreen: () => void;
     onAspectRatioChange: (ratio: AspectRatio) => void;
     onCustomAspectRatioChange?: (dimensions: { width: number; height: number }) => void;

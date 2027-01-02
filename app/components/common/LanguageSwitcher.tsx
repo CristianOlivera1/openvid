@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react';
 import { Icon } from '@iconify/react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Button } from '@/components/ui/button';
+import { useRecording } from '@/app/contexts/RecordingContext';
 
 const languages = [
   { code: 'en', name: 'English', icon: 'circle-flags:us' },
@@ -14,21 +15,39 @@ const languages = [
   { code: 'ko', name: '한국어', icon: 'circle-flags:kr' },
 ];
 
+const ENTRANCE_ANIMATION_OVERRIDES = `
+  .animate-reveal, .animate-fade-in-up { animation-duration: 0s !important; animation-delay: 0s !important; }
+  .hero-3d-wrapper { animation-duration: 1ms, 0s !important; }
+  [class*="starting:"] { transition-duration: 0s !important; transition-delay: 0s !important; }
+`;
+const ENTRANCE_ANIMATION_PAUSE_MS = 5000;
+
+function skipEntranceAnimations() {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(ENTRANCE_ANIMATION_OVERRIDES);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  window.setTimeout(() => {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((item) => item !== sheet);
+  }, ENTRANCE_ANIMATION_PAUSE_MS);
+}
+
 export function LanguageSwitcher() {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const { isIdle } = useRecording();
 
   const currentLanguage = languages.find(lang => lang.code === locale) || languages[0];
 
   const handleLanguageChange = (newLocale: 'en' | 'es' | 'ru' | 'ko') => {
     if (newLocale === locale) return;
 
+    skipEntranceAnimations();
     startTransition(() => {
-      router.replace(pathname, { locale: newLocale });
-      router.refresh();
+      const { search, hash } = window.location;
+      router.replace(`${pathname}${search}${hash}`, { locale: newLocale, scroll: false });
     });
 
     setIsOpen(false);
@@ -38,7 +57,7 @@ export function LanguageSwitcher() {
     <DropdownMenu.Root open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenu.Trigger asChild>
         <Button variant="outline" className='text-xs'
-          disabled={isPending}
+          disabled={isPending || !isIdle}
           aria-label={`Language: ${currentLanguage.name}`}
           aria-haspopup="listbox"
           aria-expanded={isOpen}

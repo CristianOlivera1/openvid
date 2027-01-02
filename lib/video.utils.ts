@@ -1,4 +1,3 @@
-import { TIMELINE_ZOOM_SCALE } from './constants';
 import { forceResolveVideoDuration } from './webm-duration.utils';
 
 export function waitForVideoFrame(video: HTMLVideoElement): Promise<void> {
@@ -75,10 +74,7 @@ export function downloadBlob(blob: Blob, filename: string): void {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export function getZoomMultiplier(zoom: number): number {
-    const rounded = Math.round(Math.max(1, Math.min(10, zoom)));
-    return TIMELINE_ZOOM_SCALE[rounded] ?? 1;
-}
+

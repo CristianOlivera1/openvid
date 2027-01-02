@@ -5,10 +5,12 @@ import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { AspectRatioSelect } from "../AspectRatioSelect";
-import { formatTime } from "@/lib/video.utils";
+import { formatPreciseTime } from "@/lib/timeline-scale";
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP, type PlayerControlsProps } from "@/types/player-control.types";
 import { TooltipAction } from "@/components/ui/tooltip-action";
 import { ImageMaskEditor } from "./ImageMaskEditor";
+
+const SKIP_SECONDS = 5;
 
 export function PlayerControls({
     isPlaying,
@@ -19,8 +21,8 @@ export function PlayerControls({
     zoomLevel,
     customAspectRatio,
     onTogglePlayPause,
-    onSkipBackward,
-    onSkipForward,
+    onSkip,
+    onStepFrame,
     onToggleFullscreen,
     onAspectRatioChange,
     onCustomAspectRatioChange,
@@ -52,6 +54,7 @@ export function PlayerControls({
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
             const tag = (e.target as HTMLElement).tagName;
             if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
             if ((e.target as HTMLElement).isContentEditable) return;
@@ -64,16 +67,22 @@ export function PlayerControls({
                     onTogglePlayPause();
                     break;
                 case "ArrowLeft":
+                case "ArrowRight": {
+                    e.preventDefault();
+                    const direction = e.key === "ArrowLeft" ? -1 : 1;
+                    if (e.shiftKey) onSkip(direction);
+                    else onStepFrame(direction);
+                    break;
+                }
                 case "j":
                 case "J":
                     e.preventDefault();
-                    onSkipBackward();
+                    onSkip(-SKIP_SECONDS);
                     break;
-                case "ArrowRight":
                 case "l":
                 case "L":
                     e.preventDefault();
-                    onSkipForward();
+                    onSkip(SKIP_SECONDS);
                     break;
                 case "f":
                 case "F":
@@ -90,7 +99,7 @@ export function PlayerControls({
 
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [onTogglePlayPause, onSkipBackward, onSkipForward, onToggleFullscreen, handleZoomIn, handleZoomOut, onSplitClip, canSplitClip]);
+    }, [onTogglePlayPause, onSkip, onStepFrame, onToggleFullscreen, onSplitClip, canSplitClip]);
 
     const fullscreenLabel = isFullscreen ? t("fullscreen.exit") : t("fullscreen.enter");
     const playPauseLabel = isPlaying ? t("transport.pause") : t("transport.play");
@@ -164,8 +173,19 @@ export function PlayerControls({
                     </TooltipAction>
 
                     <span className="text-[11px] font-mono text-muted-foreground/70 min-w-5" aria-live="polite" aria-atomic="true">
-                        {Math.round(zoomLevel)}×
+                        {Math.round(zoomLevel)}/{MAX_ZOOM}
                     </span>
+
+                    <TooltipAction label={t("zoom.fit")}>
+                        <button
+                            onClick={() => onZoomChange(MIN_ZOOM)}
+                            disabled={zoomLevel <= MIN_ZOOM}
+                            className="text-muted-foreground/70 hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            aria-label={t("zoom.fit")}
+                        >
+                            <Icon icon="mdi:arrow-expand-horizontal" width="16" aria-hidden="true" />
+                        </button>
+                    </TooltipAction>
                 </div>
 
                 <div className="h-4 w-px bg-border" />
@@ -184,16 +204,16 @@ export function PlayerControls({
             <div className="flex items-center gap-4" role="group" aria-label={t("transport.group")}>
                 <span
                     className="text-[11px] font-mono text-muted-foreground/70"
-                    aria-label={t("transport.currentTime", { time: formatTime(currentTime) })}
+                    aria-label={t("transport.currentTime", { time: formatPreciseTime(currentTime) })}
                 >
-                    {formatTime(currentTime)}
+                    {formatPreciseTime(currentTime)}
                 </span>
 
                 <div className="flex items-center gap-2.5">
                     <TooltipAction label={t("transport.backward")}>
                         <button
                             className="text-muted-foreground/70 hover:text-foreground transition-colors"
-                            onClick={onSkipBackward}
+                            onClick={() => onSkip(-SKIP_SECONDS)}
                             aria-label={t("transport.backward")}
                         >
                             <Icon icon="mdi:rewind-5" width="20" aria-hidden="true" />
@@ -214,7 +234,7 @@ export function PlayerControls({
                     <TooltipAction label={t("transport.forward")}>
                         <button
                             className="text-muted-foreground/70 hover:text-foreground transition-colors"
-                            onClick={onSkipForward}
+                            onClick={() => onSkip(SKIP_SECONDS)}
                             aria-label={t("transport.forward")}
                         >
                             <Icon icon="mdi:fast-forward-5" width="20" aria-hidden="true" />
@@ -224,9 +244,9 @@ export function PlayerControls({
 
                 <span
                     className="text-[11px] font-mono text-muted-foreground/70"
-                    aria-label={t("transport.totalTime", { time: formatTime(videoDuration) })}
+                    aria-label={t("transport.totalTime", { time: formatPreciseTime(videoDuration) })}
                 >
-                    {formatTime(videoDuration)}
+                    {formatPreciseTime(videoDuration)}
                 </span>
             </div>
 

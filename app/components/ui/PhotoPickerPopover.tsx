@@ -128,6 +128,7 @@ export function PhotoPickerPopover({ onSelect }: PhotoPickerPopoverProps) {
     const scrollRef = useRef<HTMLDivElement>(null);
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const prevOpenRef = useRef(false);
+    const requestIdRef = useRef(0);
 
     useEffect(() => {
         const wasOpen = prevOpenRef.current;
@@ -142,7 +143,9 @@ export function PhotoPickerPopover({ onSelect }: PhotoPickerPopoverProps) {
             setHasMore(true);
             setLoading(true);
 
+            const requestId = ++requestIdRef.current;
             fetchDiscoveryPhotos().then((results) => {
+                if (requestId !== requestIdRef.current) return;
                 setPhotos(results);
                 setLoading(false);
             });
@@ -159,7 +162,9 @@ export function PhotoPickerPopover({ onSelect }: PhotoPickerPopoverProps) {
             setPage(1);
             setLoading(true);
 
+            const requestId = ++requestIdRef.current;
             fetchPhotosWithCache(activeQuery, 1, 20).then((results) => {
+                if (requestId !== requestIdRef.current) return;
                 setPhotos(results);
                 setHasMore(results.length === 20);
                 setLoading(false);
@@ -178,7 +183,9 @@ export function PhotoPickerPopover({ onSelect }: PhotoPickerPopoverProps) {
             setPage(nextPage);
             setLoading(true);
 
+            const requestId = ++requestIdRef.current;
             fetchPhotosWithCache(activeQuery, nextPage, 20).then((results) => {
+                if (requestId !== requestIdRef.current) return;
                 setPhotos((prev) => {
                     const seen = new Set(prev.map((p) => p.id));
                     return [...prev, ...results.filter((p) => !seen.has(p.id))];
@@ -210,12 +217,15 @@ export function PhotoPickerPopover({ onSelect }: PhotoPickerPopoverProps) {
     };
 
     const handleClear = () => {
+        if (debounceRef.current) clearTimeout(debounceRef.current);
         setInputValue("");
         setActiveQuery("");
         setIsSearchMode(false);
         setLoading(true);
 
+        const requestId = ++requestIdRef.current;
         fetchDiscoveryPhotos().then((results) => {
+            if (requestId !== requestIdRef.current) return;
             setPhotos(results);
             setLoading(false);
         });

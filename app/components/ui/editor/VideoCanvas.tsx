@@ -1884,7 +1884,10 @@ function VideoCanvasInner({
 
         if (showCameraOverlay) {
             const cameraConfigForFrame = sampleCameraOverlayKeyframes(cameraConfig, cameraOverlayKeyframes, frameTime);
-            await drawCameraOverlayToCtx(ctx, canvasWidth, canvasHeight, cameraVideoRef.current, videoRef.current, cameraConfigForFrame);
+            const mainTime = frameOverride && "timestamp" in frameOverride
+                ? frameOverride.timestamp / 1_000_000
+                : videoRef.current?.currentTime ?? null;
+            await drawCameraOverlayToCtx(ctx, canvasWidth, canvasHeight, cameraVideoRef.current, mainTime, cameraConfigForFrame);
         }
     };
 

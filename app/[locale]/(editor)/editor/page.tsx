@@ -19,6 +19,7 @@ import { clearAllThumbnailCache } from "@/lib/thumbnail-cache";
 import { addVideoToLibrary, addVideoToLibraryWithMetadata, getLibraryVideoCount, getLibraryVideo, findExistingVideo } from "@/lib/videos-library";
 import { calculateTotalDuration, clampClipToRealDuration, findNextClipPosition, getClipAtTime, probeMediaDuration, resequenceClips, reorderVideoClipAt, splitClipAtTime, type VideoTrackClip, probeMediaDimensions, restoreClipTrim, rippleTrimClip, TrimEdge } from "@/types/video-track.types";
 import { remapOverlaysAfterClipChange } from "@/lib/timeline-overlay-remap";
+import { stepFrame } from "@/lib/timeline-scale";
 import type { ExportQuality, BackgroundTab, VideoCanvasHandle, BackgroundColorConfig, AspectRatio, CropArea } from "@/types";
 import type { TrimRange } from "@/types/timeline.types";
 import type { MockupConfig, MenuPage } from "@/types/mockup.types";
@@ -263,6 +264,7 @@ export default function Editor() {
     const justEndedRef = useRef<boolean>(false);
     const wasPlayingBeforeDragRef = useRef<boolean>(false);
     const isExportingRef = useRef(false);
+    const latestExportRef = useRef<Promise<void> | null>(null);
     const [scrubTime, setScrubTime] = useState<number>(0);
     // Ref that is always in sync with scrubTime — avoids stale closure in handlePlayheadDragEnd
     const scrubTimeRef = useRef<number>(0);
@@ -1039,7 +1041,11 @@ export default function Editor() {
     // Find which clip is active at a given timeline time - using standardized function
     const findActiveClipAtTime = useCallback((timelineTime: number): VideoTrackClip | null => {
         const clips = videoClipsRef.current;
-        return getClipAtTime(clips, timelineTime);
+        const clip = getClipAtTime(clips, timelineTime);
+        if (clip || clips.length === 0) return clip;
+        return timelineTime >= calculateTotalDuration(clips)
+            ? clips.reduce((last, item) => (item.startTime > last.startTime ? item : last))
+            : null;
     }, []);
 
     // Convert timeline time to clip-local time
@@ -1193,7 +1199,7 @@ export default function Editor() {
         const activeClipBlob = videoClips.length > 0 ? videoBlobsRef.current.get(videoClips[0].libraryVideoId) : undefined;
         const resolvedBlob = videoBlob || activeClipBlob;
 
-        exportVideo({
+        const currentExport = exportVideo({
             quality,
             fps,
             bitrate,
@@ -1218,8 +1224,10 @@ export default function Editor() {
             videoClipBlobs: videoBlobsRef.current.size > 0 ? videoBlobsRef.current : undefined,
             clipAudioStates: Object.fromEntries(clipAudioStateRef.current),
             speed: globalSpeed,
-        }).finally(() => {
-            isExportingRef.current = false;
+        });
+        latestExportRef.current = currentExport;
+        void currentExport.finally(() => {
+            if (latestExportRef.current === currentExport) isExportingRef.current = false;
         });
     }, [videoBlob, selectedWallpaper, trimRange, muteOriginalAudio, videoHasAudioTrack, audioTracks, uploadedAudios, masterVolume, videoClips, globalSpeed, exportVideo, setIsPlaying]);
 
@@ -1524,6 +1532,27 @@ export default function Editor() {
         return videoDimensions;
     }, [selectedZoomFragment, videoClips, videoDimensions]);
 
+    const applyOverlayRemap = useCallback((oldClips: VideoTrackClip[], newClips: VideoTrackClip[]) => {
+        const remapped = remapOverlaysAfterClipChange({
+            oldClips,
+            newClips,
+            zoomFragments: zoomFragmentsRef.current,
+            zoomMovements,
+            audioTracks,
+            canvasElements,
+            motionFragments: mockupMotionFragments,
+            mockupCameraKeyframes,
+            cameraOverlayKeyframes,
+        });
+        setZoomFragments(remapped.zoomFragments);
+        setZoomMovements(remapped.zoomMovements);
+        setAudioTracks(remapped.audioTracks);
+        setCanvasElements(remapped.canvasElements);
+        setMockupMotionFragments(remapped.motionFragments);
+        setMockupCameraKeyframes(remapped.mockupCameraKeyframes);
+        setCameraOverlayKeyframes(remapped.cameraOverlayKeyframes);
+    }, [zoomMovements, audioTracks, canvasElements, mockupMotionFragments, mockupCameraKeyframes, cameraOverlayKeyframes, setZoomFragments, setZoomMovements, setAudioTracks, setCanvasElements, setMockupMotionFragments]);
+
     const commitClipLayout = useCallback((oldClips: VideoTrackClip[], newClips: VideoTrackClip[]) => {
         videoClipsRef.current = newClips;
         setVideoClips(newClips);
@@ -1533,21 +1562,8 @@ export default function Editor() {
         setTrimRange({ start: 0, end: newDuration });
         if (currentTimeRef.current > newDuration) setCurrentTime(newDuration);
 
-        const remapped = remapOverlaysAfterClipChange({
-            oldClips,
-            newClips,
-            zoomFragments: zoomFragmentsRef.current,
-            zoomMovements,
-            audioTracks,
-            canvasElements,
-            motionFragments: mockupMotionFragments,
-        });
-        setZoomFragments(remapped.zoomFragments);
-        setZoomMovements(remapped.zoomMovements);
-        setAudioTracks(remapped.audioTracks);
-        setCanvasElements(remapped.canvasElements);
-        setMockupMotionFragments(remapped.motionFragments);
-    }, [zoomMovements, audioTracks, canvasElements, mockupMotionFragments, setZoomFragments, setZoomMovements, setAudioTracks, setCanvasElements, setMockupMotionFragments]);
+        applyOverlayRemap(oldClips, newClips);
+    }, [applyOverlayRemap]);
 
     const handleUpdateVideoClip = useCallback((clipId: string, updates: Partial<VideoTrackClip>) => {
         const oldClips = videoClipsRef.current;
@@ -1622,25 +1638,13 @@ export default function Editor() {
         if (deletedClip) {
             const oldClips = videoClipsRef.current;
             const newClips = resequenceClips(oldClips.filter(c => c.id !== clipId)).clips;
-            const remapped = remapOverlaysAfterClipChange({
-                oldClips, newClips,
-                zoomFragments: zoomFragmentsRef.current,
-                zoomMovements,
-                audioTracks,
-                canvasElements,
-                motionFragments: mockupMotionFragments,
-            });
-            setZoomFragments(remapped.zoomFragments);
-            setZoomMovements(remapped.zoomMovements);
-            setAudioTracks(remapped.audioTracks);
-            setCanvasElements(remapped.canvasElements);
-            setMockupMotionFragments(remapped.motionFragments);
+            applyOverlayRemap(oldClips, newClips);
         }
 
         if (selectedVideoClipId === clipId) {
             setSelectedVideoClipId(null);
         }
-    }, [selectedVideoClipId, zoomMovements, audioTracks, canvasElements, mockupMotionFragments, setZoomFragments, setZoomMovements, setAudioTracks, setCanvasElements, setMockupMotionFragments]);
+    }, [selectedVideoClipId, applyOverlayRemap]);
 
     // Reorder clips: swap or insert dragged clip before/after target, then re-sequence.
     const handleReorderVideoClip = useCallback((draggedId: string, targetId: string, placeAfter: boolean) => {
@@ -1648,26 +1652,8 @@ export default function Editor() {
         const { clips: newClips, offsetMap } = reorderVideoClipAt(oldClips, draggedId, targetId, placeAfter);
         if (offsetMap.size === 0) return;
 
-        setVideoClips(newClips);
-        const newDuration = calculateTotalDuration(newClips);
-        setVideoDuration(newDuration);
-        setTrimRange({ start: 0, end: newDuration });
-
-        // Remap all overlays to the new clip layout.
-        const remapped = remapOverlaysAfterClipChange({
-            oldClips, newClips,
-            zoomFragments: zoomFragmentsRef.current,
-            zoomMovements,
-            audioTracks,
-            canvasElements,
-            motionFragments: mockupMotionFragments,
-        });
-        setZoomFragments(remapped.zoomFragments);
-        setZoomMovements(remapped.zoomMovements);
-        setAudioTracks(remapped.audioTracks);
-        setCanvasElements(remapped.canvasElements);
-        setMockupMotionFragments(remapped.motionFragments);
-    }, [zoomMovements, audioTracks, canvasElements, mockupMotionFragments, setZoomFragments, setZoomMovements, setAudioTracks, setCanvasElements, setMockupMotionFragments]);
+        commitClipLayout(oldClips, newClips);
+    }, [commitClipLayout]);
 
     const handleSplitVideoClip = useCallback(() => {
         const clips = videoClipsRef.current;
@@ -1701,6 +1687,9 @@ export default function Editor() {
 
     // Handler to remove video from track when deleted from library (cascade delete)
     const handleDeleteVideoFromLibrary = useCallback((libraryVideoId: string) => {
+        const oldClips = videoClipsRef.current;
+        applyOverlayRemap(oldClips, resequenceClips(oldClips.filter(clip => clip.libraryVideoId !== libraryVideoId)).clips);
+
         setVideoClips(prev => {
             const filtered = prev.filter(clip => clip.libraryVideoId !== libraryVideoId);
             const newClips = filtered.length > 0 ? resequenceClips(filtered).clips : filtered;
@@ -1745,7 +1734,7 @@ export default function Editor() {
         // Clean up blob/URL refs
         videoBlobsRef.current.delete(libraryVideoId);
         deleteClipUrl(libraryVideoId);
-    }, [deleteClipUrl]);
+    }, [deleteClipUrl, applyOverlayRemap]);
 
     // Handler for per-clip audio toggle from VideosMenu
     const handleVideoAudioToggle = useCallback((videoId: string, hasAudio: boolean) => {
@@ -2559,45 +2548,40 @@ export default function Editor() {
                 if (clipAtTime) {
                     const clipTime = timelineToClipTime(finalTime, clipAtTime);
 
-                    if (clipAtTime.id !== activeClipIdRef.current) {
-                        const url = videoUrlsRef.current.get(clipAtTime.libraryVideoId);
-                        const isSameSource = !!url && videoRef.current.src === url;
-                        activeClipIdRef.current = clipAtTime.id;
-                        activeClipDataRef.current = clipAtTime;
+                    const url = videoUrlsRef.current.get(clipAtTime.libraryVideoId);
+                    const needsSourceChange = clipAtTime.id !== activeClipIdRef.current && !!url && videoRef.current.src !== url;
+                    activeClipIdRef.current = clipAtTime.id;
+                    activeClipDataRef.current = clipAtTime;
 
-                        if (url && !isSameSource) {
-                            activeClipIdRef.current = clipAtTime.id;
-                            activeClipDataRef.current = clipAtTime;
-                            isSeekingToClipRef.current = true;
-                            const currentVideo = videoRef.current;
-                            currentVideo.src = url;
+                    if (needsSourceChange) {
+                        isSeekingToClipRef.current = true;
+                        const currentVideo = videoRef.current;
+                        currentVideo.src = url;
 
-                            const shouldPlay = wasPlayingBeforeDragRef.current;
-                            const onCanPlay = () => {
-                                if (currentVideo) {
-                                    currentVideo.playbackRate = globalSpeedRef.current;
-                                    currentVideo.currentTime = clipTime;
-                                    const clipHasAudio = clipAudioStateRef.current.get(clipAtTime.libraryVideoId);
-                                    currentVideo.muted = muteOriginalAudioRef.current || clipHasAudio === false;
-                                    isSeekingToClipRef.current = false;
-                                    if (shouldPlay) {
-                                        currentVideo.play().catch(e => {
-                                            if (e.name !== 'AbortError') console.warn('Play interrupted:', e);
-                                        });
-                                        setIsPlaying(true);
-                                        syncAudioPlayback(finalTime, true);
-                                    } else {
-                                        syncAudioPlayback(finalTime, false);
-                                    }
+                        const shouldPlay = wasPlayingBeforeDragRef.current;
+                        const onCanPlay = () => {
+                            if (currentVideo) {
+                                currentVideo.playbackRate = globalSpeedRef.current;
+                                currentVideo.currentTime = clipTime;
+                                const clipHasAudio = clipAudioStateRef.current.get(clipAtTime.libraryVideoId);
+                                currentVideo.muted = muteOriginalAudioRef.current || clipHasAudio === false;
+                                isSeekingToClipRef.current = false;
+                                if (shouldPlay) {
+                                    currentVideo.play().catch(e => {
+                                        if (e.name !== 'AbortError') console.warn('Play interrupted:', e);
+                                    });
+                                    setIsPlaying(true);
+                                    syncAudioPlayback(finalTime, true);
+                                } else {
+                                    syncAudioPlayback(finalTime, false);
                                 }
-                                currentVideo?.removeEventListener('canplay', onCanPlay);
-                            };
-                            currentVideo.addEventListener('canplay', onCanPlay);
-                            return;
-                        }
-                    } else {
-                        videoRef.current.currentTime = clipTime;
+                            }
+                            currentVideo?.removeEventListener('canplay', onCanPlay);
+                        };
+                        currentVideo.addEventListener('canplay', onCanPlay);
+                        return;
                     }
+                    videoRef.current.currentTime = clipTime;
                 }
             } else {
                 videoRef.current.currentTime = finalTime;
@@ -2647,33 +2631,9 @@ export default function Editor() {
         }
     }, []);
 
-    const skipBackward = useCallback(() => {
-        if (videoRef.current) {
-            const newTime = Math.max(trimRange.start, videoRef.current.currentTime - 5);
-            videoRef.current.currentTime = newTime;
-            setCurrentTime(newTime);
-            syncAudioPlayback(newTime, isPlaying);
-        }
-    }, [trimRange.start, isPlaying, syncAudioPlayback]);
-
-    const skipForward = useCallback(() => {
-        if (videoRef.current) {
-            const newTime = Math.min(trimRange.end, videoRef.current.currentTime + 5);
-            videoRef.current.currentTime = newTime;
-            setCurrentTime(newTime);
-            syncAudioPlayback(newTime, isPlaying);
-
-            if (newTime >= trimRange.end) {
-                videoRef.current.pause();
-                setIsPlaying(false);
-                syncAudioPlayback(newTime, false);
-            }
-        }
-    }, [trimRange.end, isPlaying, syncAudioPlayback]);
-
     const pendingSeekCanPlayRef = useRef<{ video: HTMLVideoElement; handler: () => void } | null>(null);
 
-    const handleSeek = useCallback((time: number) => {
+    const handleSeek = useCallback((time: number, precise = false) => {
         scrubTimeRef.current = time;
         setScrubTime(time);
         setCurrentTime(time);
@@ -2740,7 +2700,7 @@ export default function Editor() {
                         syncAudioPlayback(time, false);
                         return;
                     } else {
-                        if ('fastSeek' in videoRef.current && typeof videoRef.current.fastSeek === 'function') {
+                        if (!precise && 'fastSeek' in videoRef.current && typeof videoRef.current.fastSeek === 'function') {
                             videoRef.current.fastSeek(clipTime);
                         } else {
                             videoRef.current.currentTime = clipTime;
@@ -2748,7 +2708,7 @@ export default function Editor() {
                     }
                 }
             } else {
-                if ('fastSeek' in videoRef.current && typeof videoRef.current.fastSeek === 'function') {
+                if (!precise && 'fastSeek' in videoRef.current && typeof videoRef.current.fastSeek === 'function') {
                     videoRef.current.fastSeek(time);
                 } else {
                     videoRef.current.currentTime = time;
@@ -2757,6 +2717,24 @@ export default function Editor() {
             syncAudioPlayback(time, isPlaying);
         }
     }, [isDraggingPlayhead, isPlaying, syncAudioPlayback, findActiveClipAtTime, timelineToClipTime, scheduleUpdateFrame]);
+
+    const seekWithinRange = useCallback((target: number) => {
+        const { start, end } = trimRangeRef.current;
+        const lastPlayableTime = isPlaying ? end - 0.05 : end;
+        handleSeek(Math.max(start, Math.min(lastPlayableTime, target)), true);
+    }, [handleSeek, isPlaying]);
+
+    const handleSkip = useCallback((seconds: number) => {
+        seekWithinRange(currentTimeRef.current + seconds);
+    }, [seekWithinRange]);
+
+    const handleStepFrame = useCallback((direction: 1 | -1) => {
+        if (isPlaying) {
+            togglePlayPause();
+            return;
+        }
+        seekWithinRange(stepFrame(currentTimeRef.current, direction));
+    }, [isPlaying, togglePlayPause, seekWithinRange]);
 
     const handleSelectMockupCameraKeyframe = useCallback((keyframe: MockupCameraKeyframe) => {
         setSelectedMockupCameraKeyframeId(keyframe.id);
@@ -3353,8 +3331,8 @@ export default function Editor() {
                                     isFullscreen={isFullscreen}
                                     zoomLevel={timelineZoom}
                                     onTogglePlayPause={togglePlayPause}
-                                    onSkipBackward={skipBackward}
-                                    onSkipForward={skipForward}
+                                    onSkip={handleSkip}
+                                    onStepFrame={handleStepFrame}
                                     onToggleFullscreen={toggleFullscreen}
                                     onAspectRatioChange={handleAspectRatioChange}
                                     onCustomAspectRatioChange={handleCustomDimensionsChange}

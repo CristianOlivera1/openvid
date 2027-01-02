@@ -16,8 +16,6 @@
   },
   "footer": {
     "description": "Modern application for <recording>screen recording</recording> and <editing>video editing</editing>. Designed for the web. No installations, no waiting, directly in your browser.",
-    "recording": "screen recording",
-    "editing": "video editing",
     "product": "Product",
     "contact": "Contact",
     "legal": "Legal",
@@ -120,8 +118,7 @@
     },
     "acceptance": {
       "title": "Acceptance",
-      "content": "By using openvid, you also accept our <terms>Terms of Service</terms>.",
-      "termsLink": "Terms of Service"
+      "content": "By using openvid, you also accept our <terms>Terms of Service</terms>."
     }
   },
   "terms": {
@@ -188,14 +185,13 @@
       "content": "If you have questions about these terms, you can contact us through our GitHub repository."
     },
     "acceptance2": {
-      "content": "By using openvid, you also accept our <privacy>Privacy Policy</privacy>.",
-      "privacyLink": "Privacy Policy"
+      "content": "By using openvid, you also accept our <privacy>Privacy Policy</privacy>."
     }
   },
   "hero": {
-    "title": "Create demos and <screen>screen</screen>",
-    "titleHighlight": "in 4K quality  ",
-    "description": "Add smooth zooms, mockups, customize backgrounds, camera, audio, elements, and export professional demos.",
+    "title": "Create demos and <screen>mockups</screen>",
+    "titleHighlight": "for your product videos",
+    "description": "Free online video editor and screen recorder. Add smooth zooms, 3D mockups, backgrounds, camera and audio to your recordings and export in up to 4K.",
     "uploadButton": "Upload video",
     "uploadButtonDragging": "Drop your video here",
     "uploadButtonUploading": "Uploading...",
@@ -523,25 +519,6 @@
       "libraryTooltip": "Your images",
       "library": "Library",
       "dropHere": "Drop hereks"
-    },
-    "imagesLibrary": {
-      "title": "My Images",
-      "project": "project",
-      "projects": "projects",
-      "loading": "Loading library...",
-      "current": "Current",
-      "delete": "Delete",
-      "confirmDelete": "Confirm?",
-      "empty": {
-        "title": "Library empty",
-        "description": "Your image projects will appear here once you save them."
-      },
-      "time": {
-        "justNow": "Just now",
-        "minutesAgo": "{count, plural, =1 {1 minute ago} other {# minutes ago}}",
-        "hoursAgo": "{count, plural, =1 {1 hour ago} other {# hours ago}}",
-        "daysAgo": "{count, plural, =1 {1 day ago} other {# days ago}}"
-      }
     }
   },
   "historyMenu": {
@@ -786,7 +763,6 @@
   "videosMenu": {
     "title": "Videos",
     "speed": "Speed",
-    "speedExport": "Applies to preview and export",
     "speedPresets": "Playback speed presets",
     "dropzone": "Drop your video here!",
     "emptyState": {
@@ -1226,7 +1202,8 @@
       "group": "Timeline zoom",
       "out": "Zoom out (↓)",
       "in": "Zoom in (↑)",
-      "label": "Timeline zoom: {level}×"
+      "label": "Timeline zoom: {level} of 10",
+      "fit": "Fit to window"
     },
     "split": {
       "clip": "Split clip"
@@ -1235,8 +1212,8 @@
       "group": "Transport controls",
       "currentTime": "Current time: {time}",
       "totalTime": "Total duration: {time}",
-      "backward": "Backward 5s (← or J)",
-      "forward": "Forward 5s (→ or L)",
+      "backward": "Backward 5s (J) · ← one frame · Shift+← 1s",
+      "forward": "Forward 5s (L) · → one frame · Shift+→ 1s",
       "play": "Play (Space or K)",
       "pause": "Pause (Space or K)"
     },
@@ -1646,7 +1623,7 @@
     "items": [
       {
         "q": "What is Openvid ?",
-        "a": "Openvid  is a free online video editor that runs directly in your browser. It's built for professional demos, tutorials and social videos with no install required. Includes screen recorder, automatic cinematic zooms, 3D mockups and HD export."
+        "a": "Openvid  is a free online video editor that runs directly in your browser. It's built for professional demos, tutorials and social videos with no install required. Includes screen recorder, cinematic zooms, 3D mockups and HD export."
       },
       {
         "q": "Is it really free without watermark?",
@@ -1654,7 +1631,7 @@
       },
       {
         "q": "How does the screen recorder and recording editor work?",
-        "a": "The screen recorder captures screen, camera and audio in one click. When you finish, the recording editor automatically opens your recording in the timeline: trim, add AI zooms, blurs and mockups, then export. Perfect for product demos and tutorials."
+        "a": "The screen recorder captures screen, camera and audio in one click. When you finish, the recording editor automatically opens your recording in the timeline: trim, add zooms, blurs and mockups, then export. Perfect for product demos and tutorials."
       },
       {
         "q": "Do I need to download or install anything?",
@@ -1662,7 +1639,7 @@
       },
       {
         "q": "What are cinematic zooms and 3D mockups?",
-        "a": "Cinematic zooms automatically follow the cursor and focus on the important part of your recording with smooth, professional motion. 3D mockups wrap your video in realistic devices (MacBook, iPhone) for presentations and portfolios without After Effects."
+        "a": "Cinematic zooms bring the important part of your recording closer with smooth motion. You place them on the timeline and choose the focus point, zoom level and speed. 3D mockups wrap your video in realistic devices (MacBook, iPhone) for presentations and portfolios without After Effects."
       },
       {
         "q": "What formats and quality can I export?",
@@ -1674,7 +1651,7 @@
       },
       {
         "q": "How is it different from other video editors?",
-        "a": "Unlike generic editors, Openvid  is optimized for screen recording and demos: simple multi-track timeline, automatic zooms and tracking, and one-click mockups. It's faster than Premiere or CapCut for this use case and watermark-free."
+        "a": "Unlike generic editors, Openvid  is optimized for screen recording and demos: simple multi-track timeline, zooms you place on the timeline, and one-click mockups. It's faster than Premiere or CapCut for this use case and watermark-free."
       }
     ]
   },
@@ -1682,7 +1659,7 @@
     "comparisonFeature": "Feature",
     "comparisonRows": [
       ["No watermark", "✓", "—", "✓"],
-      ["AI cinematic zooms", "✓ Auto", "Manual", "Manual"],
+      ["Cinematic zooms", "✓ Built in", "Manual", "Manual"],
       ["3D Mockups", "✓ 1 click", "No", "Plugin"],
       ["100% browser, private", "✓ Local", "Cloud", "Install"]
     ],
@@ -1699,7 +1676,7 @@
     "features": [
       {
         "title": "Cinematic zooms",
-        "desc": "Follows cursor and focuses. Speed and focus adjustable automatically with AI."
+        "desc": "Choose the moment and the focus point on the timeline, then adjust zoom level and speed."
       },
       {
         "title": "3D Mockups",
@@ -1718,7 +1695,7 @@
       },
       {
         "t": "Edit with zooms",
-        "d": "Add AI cinematic zooms, 3D mockups and adjust your timeline precisely.",
+        "d": "Add cinematic zooms, 3D mockups and adjust your timeline precisely.",
         "tag": "Processing"
       },
       {

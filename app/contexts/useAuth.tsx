@@ -61,11 +61,15 @@ export function AuthProvider({ children, disabled = false }: {
   return <SessionAuthProvider>{children}</SessionAuthProvider>;
 }
 
+type AuthSnapshot = Pick<AuthContextType, "user" | "profile" | "session">;
+
+let lastAuthSnapshot: AuthSnapshot | null = null;
+
 function SessionAuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(() => lastAuthSnapshot?.user ?? null);
+  const [profile, setProfile] = useState<UserProfile | null>(() => lastAuthSnapshot?.profile ?? null);
+  const [session, setSession] = useState<Session | null>(() => lastAuthSnapshot?.session ?? null);
+  const [loading, setLoading] = useState(() => lastAuthSnapshot === null);
 
   const supabase = useMemo(() => createClient(), []);
 
@@ -134,6 +138,10 @@ function SessionAuthProvider({ children }: { children: React.ReactNode }) {
       subscription.unsubscribe();
     };
   }, [supabase, fetchProfile]);
+
+  useEffect(() => {
+    if (!loading) lastAuthSnapshot = { user, profile, session };
+  }, [loading, user, profile, session]);
 
   const signOut = useCallback(async () => {
     // Optimistic clear for snappy UI; SIGNED_OUT confirms via the listener.

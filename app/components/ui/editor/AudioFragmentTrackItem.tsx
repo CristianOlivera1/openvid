@@ -3,6 +3,7 @@ import { useState, useRef, useCallback, useMemo, useEffect } from "react";
 import { motion, useMotionValue } from "framer-motion";
 import { AudioFragmentTrackItemProps, MIN_FRAGMENT_DURATION, MIN_VISUAL_WIDTH_PX } from "@/types/audio.types";
 import { collectSnapPoints, findSnap } from "@/lib/timeline-snapping";
+import { trimAudioTrackStart } from "@/lib/audio.utils";
 
 export function AudioFragmentTrackItem({
   track, audio, isSelected, contentWidth, videoDuration, contentDuration,
@@ -110,31 +111,11 @@ export function AudioFragmentTrackItem({
 
   const handleResizeStartDrag = useCallback((_e: MouseEvent | TouchEvent | PointerEvent, info: { delta: { x: number } }) => {
     if (contentWidth === 0 || videoDuration === 0) return;
-    const currentX = fragmentX.get();
-    const currentWidth = fragmentWidth.get();
-    let newX = currentX + info.delta.x;
-    let newWidth = currentWidth - info.delta.x;
-    const minWidth = timeToPixels(MIN_FRAGMENT_DURATION);
-    if (newWidth < minWidth) {
-      newWidth = minWidth;
-      newX = currentX + currentWidth - minWidth;
-    }
-    const minX = timeToPixels(boundaries.minStart);
-    if (newX < minX) {
-      newWidth = newWidth - (minX - newX);
-      newX = minX;
-    }
-    if (audio) {
-      const maxWidth = timeToPixels(audio.duration);
-      if (newWidth > maxWidth) {
-        const diff = newWidth - maxWidth;
-        newX = newX + diff;
-        newWidth = maxWidth;
-      }
-    }
-    fragmentX.set(newX);
-    fragmentWidth.set(newWidth);
-  }, [contentWidth, videoDuration, fragmentX, fragmentWidth, boundaries, timeToPixels, audio]);
+    const requestedStart = pixelsToTime(fragmentX.get() + info.delta.x);
+    const next = trimAudioTrackStart(track, requestedStart, boundaries.minStart, MIN_FRAGMENT_DURATION);
+    fragmentX.set(timeToPixels(next.startTime));
+    fragmentWidth.set(Math.max(MIN_VISUAL_WIDTH_PX, timeToPixels(next.duration)));
+  }, [contentWidth, videoDuration, fragmentX, fragmentWidth, track, boundaries, timeToPixels, pixelsToTime]);
 
   const handleResizeEndDrag = useCallback((_e: MouseEvent | TouchEvent | PointerEvent, info: { delta: { x: number } }) => {
     if (contentWidth === 0 || videoDuration === 0) return;
@@ -146,10 +127,10 @@ export function AudioFragmentTrackItem({
     const maxWidth = timeToPixels(boundaries.maxEnd) - currentX;
     newWidth = Math.min(newWidth, maxWidth);
     if (audio) {
-      newWidth = Math.min(newWidth, timeToPixels(audio.duration));
+      newWidth = Math.min(newWidth, timeToPixels(audio.duration - (track.trimStart ?? 0)));
     }
     fragmentWidth.set(newWidth);
-  }, [contentWidth, videoDuration, fragmentWidth, fragmentX, boundaries, timeToPixels, audio]);
+  }, [contentWidth, videoDuration, fragmentWidth, fragmentX, boundaries, timeToPixels, audio, track.trimStart]);
 
   const handleResizeStart = useCallback((handle: 'start' | 'end') => {
     setIsResizing(handle);
@@ -159,13 +140,13 @@ export function AudioFragmentTrackItem({
   const handleResizeEnd = useCallback(() => {
     setIsResizing(null);
     onDragStateChange?.(false);
-    const newStartTime = pixelsToTime(fragmentX.get());
-    const newDuration = pixelsToTime(fragmentWidth.get());
-    onUpdate({
-      startTime: Math.max(0, newStartTime),
-      duration: Math.min(audio?.duration ?? contentDuration ?? videoDuration, newDuration),
-    });
-  }, [fragmentX, fragmentWidth, pixelsToTime, audio, videoDuration, contentDuration, onUpdate, onDragStateChange]);
+    if (isResizing === 'start') {
+      onUpdate(trimAudioTrackStart(track, pixelsToTime(fragmentX.get()), boundaries.minStart, MIN_FRAGMENT_DURATION));
+      return;
+    }
+    const available = audio ? audio.duration - (track.trimStart ?? 0) : contentDuration ?? videoDuration;
+    onUpdate({ duration: Math.min(available, pixelsToTime(fragmentWidth.get())) });
+  }, [isResizing, fragmentX, fragmentWidth, pixelsToTime, track, boundaries, audio, videoDuration, contentDuration, onUpdate, onDragStateChange]);
 
   const isInteracting = isDragging || isResizing !== null;
 
